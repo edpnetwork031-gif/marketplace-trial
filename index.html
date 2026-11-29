@@ -18,7 +18,6 @@
       --border-soft: #e2e8f0;
       --accent: #5b5ce6;
       --accent-hover: #494ad1;
-      --accent-soft: #eef2ff;
     }
 
     * { box-sizing: border-box; }
@@ -30,7 +29,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Top Navigation */
     .top-nav {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-soft);
@@ -88,14 +86,12 @@
       color: #fff;
     }
 
-    /* Main Container */
     .main-shell {
       max-width: 1220px;
       margin: 24px auto 56px;
       padding: 0 16px;
     }
 
-    /* Left Sidebar Card (Mirip panel profil kiri pada referensi) */
     .sidebar-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -107,7 +103,6 @@
     .sidebar-banner {
       height: 118px;
       background: linear-gradient(120deg, #dbeafe 0%, #e0e7ff 55%, #fae8ff 100%);
-      position: relative;
     }
 
     .sidebar-avatar {
@@ -136,7 +131,6 @@
       border-top: 1px solid var(--bg-muted);
     }
 
-    /* Right Filter Bar (Mirip tab pil pada referensi) */
     .filter-bar {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -178,7 +172,6 @@
       color: #fff;
     }
 
-    /* Product Card (Mirip kartu koleksi pada referensi, versi terang) */
     .product-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -257,7 +250,6 @@
 
   <!-- Main Content -->
   <main class="main-shell">
-    <!-- Mobile Search -->
     <div class="d-md-none mb-3">
       <div class="search-pill mw-100 bg-white border">
         <span class="text-muted small">Cari</span>
@@ -344,9 +336,24 @@
               <label class="form-label small fw-semibold">Alamat Lengkap (Wilayah 1)</label>
               <textarea id="buyerAddress" class="form-control" rows="2" required></textarea>
             </div>
-            <button type="submit" id="btnSubmitOrder" class="btn-accent w-100 py-2">Buat Pesanan</button>
+            <button type="submit" id="btnSubmitOrder" class="btn-accent w-100 py-2">Buat Pesanan & Kirim ke WA</button>
           </form>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Redirect WhatsApp -->
+  <div class="modal fade" id="waSuccessModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 text-center p-3">
+        <h6 class="fw-bold mb-1">Pesanan Tercatat!</h6>
+        <p class="small text-muted mb-2">ID Order: <strong id="waOrderId">-</strong></p>
+        <p class="small text-secondary mb-3">Jika WhatsApp belum terbuka otomatis, klik tombol di bawah ini:</p>
+        <a id="waManualLink" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm rounded-pill w-100 py-2 mb-2">
+          Buka WhatsApp Admin
+        </a>
+        <button type="button" class="btn btn-light btn-sm rounded-pill w-100" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
   </div>
@@ -354,11 +361,40 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
+    const ADMIN_WA_NUMBER = "6281357348818"; // Ganti dengan nomor WA admin (format 628...)
     const WILAYAH_AKTIF = "Wilayah_1";
+
     let products = [];
     let cart = [];
     let activeCategory = "";
     let searchKeyword = "";
+
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      return digits;
+    }
+
+    function buildWhatsAppMessage(orderId, payload) {
+      const itemLines = (payload.items || [])
+        .map((it, i) => `${i + 1}. ${it.nama} (${it.qty}x) - Rp ${(it.harga * it.qty).toLocaleString("id-ID")}`)
+        .join("\n");
+
+      return [
+        "Halo Admin *PasarKita* (Trial Wilayah 1), saya ingin konfirmasi pesanan:",
+        "",
+        `*ID Order:* ${orderId}`,
+        `*Wilayah:* ${WILAYAH_AKTIF}`,
+        `*Nama:* ${payload.nama_pembeli}`,
+        `*No. WA:* ${payload.no_wa}`,
+        `*Alamat:* ${payload.alamat}`,
+        "",
+        "*Rincian Item:*",
+        itemLines || payload.detail_item,
+        "",
+        `*Total:* Rp ${Number(payload.total_harga || 0).toLocaleString("id-ID")}`
+      ].join("\n");
+    }
 
     function syncSearch(val) {
       searchKeyword = val.toLowerCase();
@@ -511,24 +547,37 @@
       const detailText = cart.map(i => `${i.nama} (${i.qty}x)`).join(', ');
       const payload = {
         action: 'createOrder',
-        nama_pembeli: document.getElementById('buyerName').value,
-        no_wa: document.getElementById('buyerWa').value,
-        alamat: document.getElementById('buyerAddress').value,
+        nama_pembeli: document.getElementById('buyerName').value.trim(),
+        no_wa: document.getElementById('buyerWa').value.trim(),
+        alamat: document.getElementById('buyerAddress').value.trim(),
         detail_item: detailText,
         total_harga: total,
-        items: cart
+        items: [...cart]
       };
 
       try {
         const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
         const json = await res.json();
         if (json.status === 'success') {
-          alert(`Pesanan berhasil dibuat! ID Order: ${json.id_order}`);
+          const orderId = json.id_order;
+          const waNumber = normalizeWaNumber(ADMIN_WA_NUMBER);
+          const waText = encodeURIComponent(buildWhatsAppMessage(orderId, payload));
+          const waUrl = `https://wa.me/${waNumber}?text=${waText}`;
+
           cart = [];
           updateCartUI();
           document.getElementById('checkoutForm').reset();
           bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
           loadProducts();
+
+          // Tampilkan modal konfirmasi & arahkan otomatis ke WhatsApp
+          document.getElementById('waOrderId').innerText = orderId;
+          document.getElementById('waManualLink').href = waUrl;
+          new bootstrap.Modal(document.getElementById('waSuccessModal')).show();
+
+          setTimeout(() => {
+            window.open(waUrl, '_blank', 'noopener');
+          }, 600);
         } else {
           alert('Gagal: ' + (json.message || 'Terjadi kesalahan'));
         }
@@ -536,7 +585,7 @@
         alert('Terjadi error jaringan saat checkout.');
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Buat Pesanan';
+        btn.innerText = 'Buat Pesanan & Kirim ke WA';
       }
     });
 
