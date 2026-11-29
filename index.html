@@ -317,6 +317,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
+          <div id="cartAlert" class="alert alert-danger py-2 small d-none"></div>
           <div id="cartItems" class="mb-3"></div>
           <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mb-3">
             <span class="small text-muted">Total Pembayaran</span>
@@ -326,7 +327,7 @@
           <form id="checkoutForm">
             <div class="mb-2">
               <label class="form-label small fw-semibold">Nama Penerima</label>
-              <input type="text" id="buyerName" class="form-control" required>
+              <input type="text" id="buyerName" class="form-control" minlength="2" required>
             </div>
             <div class="mb-2">
               <label class="form-label small fw-semibold">Nomor WhatsApp</label>
@@ -334,7 +335,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Alamat Lengkap (Wilayah 1)</label>
-              <textarea id="buyerAddress" class="form-control" rows="2" required></textarea>
+              <textarea id="buyerAddress" class="form-control" rows="2" minlength="5" required></textarea>
             </div>
             <button type="submit" id="btnSubmitOrder" class="btn-accent w-100 py-2">Buat Pesanan & Kirim ke WA</button>
           </form>
@@ -361,13 +362,36 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
-    const ADMIN_WA_NUMBER = "6281357348818"; // Ganti dengan nomor WA admin (format 628...)
+    const ADMIN_WA_NUMBER = "6281357348818"; // Ganti jika nomor admin berubah
     const WILAYAH_AKTIF = "Wilayah_1";
 
     let products = [];
     let cart = [];
     let activeCategory = "";
     let searchKeyword = "";
+
+    function reportClientError(sumber, pesan, dataInput) {
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'logClientError',
+          sumber: sumber,
+          pesan_error: String(pesan),
+          data_input: String(dataInput || '-')
+        })
+      }).catch(() => {});
+    }
+
+    function showCartAlert(msg) {
+      const box = document.getElementById('cartAlert');
+      if (!msg) {
+        box.classList.add('d-none');
+        box.innerText = '';
+      } else {
+        box.classList.remove('d-none');
+        box.innerText = msg;
+      }
+    }
 
     function normalizeWaNumber(raw) {
       let digits = String(raw || "").replace(/\D/g, "");
@@ -416,9 +440,11 @@
           renderProducts();
         } else {
           document.getElementById('loading').innerText = "Gagal memuat data: " + (json.message || "Respon tidak valid");
+          reportClientError('index:loadProducts', json.message || 'Respon tidak valid', WILAYAH_AKTIF);
         }
       } catch (e) {
         document.getElementById('loading').innerText = "Gagal memuat data. Periksa koneksi atau URL API.";
+        reportClientError('index:loadProducts:network', e.message || e, WILAYAH_AKTIF);
       }
     }
 
@@ -496,6 +522,7 @@
       } else {
         cart.push({ id_produk: prod.id_produk, nama: prod.nama, harga: Number(prod.harga || 0), qty: 1 });
       }
+      showCartAlert('');
       updateCartUI();
     }
 
@@ -537,19 +564,32 @@
 
     document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (cart.length === 0) return alert('Keranjang masih kosong!');
+      showCartAlert('');
+
+      if (cart.length === 0) {
+        return showCartAlert('Keranjang masih kosong. Tambahkan produk terlebih dahulu.');
+      }
+
+      const namaPembeli = document.getElementById('buyerName').value.trim();
+      const waRaw = document.getElementById('buyerWa').value.trim();
+      const waNormalized = normalizeWaNumber(waRaw);
+      const alamat = document.getElementById('buyerAddress').value.trim();
+
+      if (waNormalized.length < 10) {
+        return showCartAlert('Nomor WhatsApp tidak valid (minimal 10 digit, contoh: 08123456789).');
+      }
 
       const btn = document.getElementById('btnSubmitOrder');
       btn.disabled = true;
-      btn.innerText = 'Mengirim pesanan...';
+      btn.innerText = 'Memvalidasi stok & mengirim...';
 
       const total = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
       const detailText = cart.map(i => `${i.nama} (${i.qty}x)`).join(', ');
       const payload = {
         action: 'createOrder',
-        nama_pembeli: document.getElementById('buyerName').value.trim(),
-        no_wa: document.getElementById('buyerWa').value.trim(),
-        alamat: document.getElementById('buyerAddress').value.trim(),
+        nama_pembeli: namaPembeli,
+        no_wa: waNormalized,
+        alamat: alamat,
         detail_item: detailText,
         total_harga: total,
         items: [...cart]
@@ -560,9 +600,9 @@
         const json = await res.json();
         if (json.status === 'success') {
           const orderId = json.id_order;
-          const waNumber = normalizeWaNumber(ADMIN_WA_NUMBER);
+          const waAdmin = normalizeWaNumber(ADMIN_WA_NUMBER);
           const waText = encodeURIComponent(buildWhatsAppMessage(orderId, payload));
-          const waUrl = `https://wa.me/${waNumber}?text=${waText}`;
+          const waUrl = `https://wa.me/${waAdmin}?text=${waText}`;
 
           cart = [];
           updateCartUI();
@@ -570,7 +610,6 @@
           bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
           loadProducts();
 
-          // Tampilkan modal konfirmasi & arahkan otomatis ke WhatsApp
           document.getElementById('waOrderId').innerText = orderId;
           document.getElementById('waManualLink').href = waUrl;
           new bootstrap.Modal(document.getElementById('waSuccessModal')).show();
@@ -579,10 +618,12 @@
             window.open(waUrl, '_blank', 'noopener');
           }, 600);
         } else {
-          alert('Gagal: ' + (json.message || 'Terjadi kesalahan'));
+          showCartAlert(json.message || 'Gagal memproses pesanan.');
+          loadProducts(); // Segarkan stok terbaru di tampilan
         }
       } catch (err) {
-        alert('Terjadi error jaringan saat checkout.');
+        showCartAlert('Terjadi gangguan jaringan saat mengirim pesanan. Silakan coba lagi.');
+        reportClientError('index:checkout:network', err.message || err, JSON.stringify(payload));
       } finally {
         btn.disabled = false;
         btn.innerText = 'Buat Pesanan & Kirim ke WA';
