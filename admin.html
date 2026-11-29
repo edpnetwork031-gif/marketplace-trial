@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Marketplace Trial</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #eef2f6; font-family: 'Segoe UI', sans-serif; }
+    .topbar { background-color: #0b2545; color: #fff; }
+  </style>
+</head>
+<body>
+
+<div class="topbar py-2 px-3 mb-4">
+  <div class="container d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Admin Console - Wilayah 1</span>
+    <a href="index.html" class="btn btn-sm btn-outline-light">Lihat Toko</a>
+  </div>
+</div>
+
+<!-- Box Login Admin -->
+<div id="loginBox" class="container" style="max-width: 400px;">
+  <div class="card p-4 shadow-sm border-0">
+    <h5 class="mb-3">Login Pengelola</h5>
+    <form id="loginForm">
+      <div class="mb-2">
+        <label class="form-label small">Username</label>
+        <input type="text" id="adminUser" class="form-control" value="admin" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">PIN</label>
+        <input type="password" id="adminPin" class="form-control" value="123456" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Masuk</button>
+    </form>
+  </div>
+</div>
+
+<!-- Dashboard Admin -->
+<div id="dashboardBox" class="container d-none">
+  <ul class="nav nav-tabs mb-3" id="adminTabs">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabOrders">Pesanan Masuk</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabProducts">Kelola Produk</button></li>
+    <li class="nav-item"><button class="nav-link text-danger" data-bs-toggle="tab" data-bs-target="#tabErrors">Log Error Trial</button></li>
+  </ul>
+
+  <div class="tab-content bg-white p-3 rounded shadow-sm">
+    <!-- Tab Pesanan -->
+    <div class="tab-pane fade show active" id="tabOrders">
+      <div class="d-flex justify-content-between mb-2">
+        <h6>Daftar Pesanan</h6>
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadAdminData()">Refresh</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle small">
+          <thead class="table-light">
+            <tr><th>ID</th><th>Waktu</th><th>Pembeli</th><th>Item</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="orderTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab Produk -->
+    <div class="tab-pane fade" id="tabProducts">
+      <form id="addProductForm" class="row g-2 mb-4 border-bottom pb-3">
+        <div class="col-md-3"><input type="text" id="pNama" class="form-control form-control-sm" placeholder="Nama Produk" required></div>
+        <div class="col-md-2"><input type="text" id="pKategori" class="form-control form-control-sm" placeholder="Kategori" required></div>
+        <div class="col-md-2"><input type="number" id="pHarga" class="form-control form-control-sm" placeholder="Harga" required></div>
+        <div class="col-md-1"><input type="number" id="pStok" class="form-control form-control-sm" placeholder="Stok" required></div>
+        <div class="col-md-3"><input type="url" id="pGambar" class="form-control form-control-sm" placeholder="URL Gambar (opsional)"></div>
+        <div class="col-md-1"><button type="submit" class="btn btn-sm btn-success w-100">+ Tambah</button></div>
+      </form>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered small">
+          <thead class="table-light">
+            <tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th></tr>
+          </thead>
+          <tbody id="productTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab Error Log -->
+    <div class="tab-pane fade" id="tabErrors">
+      <h6>Catatan Error Sistem (Untuk Perbaikan Trial)</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered small">
+          <thead class="table-light">
+            <tr><th>Waktu</th><th>Sumber</th><th>Pesan Error</th><th>Data Input</th></tr>
+          </thead>
+          <tbody id="errorTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'loginAdmin',
+        username: document.getElementById('adminUser').value,
+        pin: document.getElementById('adminPin').value
+      })
+    });
+    const json = await res.json();
+    if (json.status === 'success') {
+      document.getElementById('loginBox').classList.add('d-none');
+      document.getElementById('dashboardBox').classList.remove('d-none');
+      loadAdminData();
+    } else {
+      alert(json.message);
+    }
+  });
+
+  async function loadAdminData() {
+    const [resOrd, resProd, resErr] = await Promise.all([
+      fetch(`${API_URL}?action=getOrders`).then(r => r.json()),
+      fetch(`${API_URL}?action=getProducts`).then(r => r.json()),
+      fetch(`${API_URL}?action=getErrors`).then(r => r.json())
+    ]);
+
+    const orderTbody = document.getElementById('orderTable');
+    orderTbody.innerHTML = '';
+    (resOrd.data || []).reverse().forEach(o => {
+      orderTbody.innerHTML += `
+        <tr>
+          <td>${o.id_order}</td>
+          <td>${o.waktu}</td>
+          <td><strong>${o.nama_pembeli}</strong><br>${o.no_wa}<br><span class="text-muted">${o.alamat}</span></td>
+          <td>${o.detail_item}</td>
+          <td>Rp ${Number(o.total_harga).toLocaleString('id-ID')}</td>
+          <td>
+            <select class="form-select form-select-sm" onchange="changeStatus('${o.id_order}', this.value)">
+              ${['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Batal'].map(st =>
+                `<option value="${st}" ${o.status_order === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>`;
+    });
+
+    const prodTbody = document.getElementById('productTable');
+    prodTbody.innerHTML = '';
+    (resProd.data || []).forEach(p => {
+      prodTbody.innerHTML += `<tr><td>${p.id_produk}</td><td>${p.nama}</td><td>${p.kategori}</td><td>Rp ${Number(p.harga).toLocaleString('id-ID')}</td><td>${p.stok}</td><td>${p.status}</td></tr>`;
+    });
+
+    const errTbody = document.getElementById('errorTable');
+    errTbody.innerHTML = '';
+    (resErr.data || []).reverse().forEach(er => {
+      errTbody.innerHTML += `<tr><td>${er.waktu}</td><td>${er.sumber}</td><td class="text-danger">${er.pesan_error}</td><td>${er.data_input}</td></tr>`;
+    });
+  }
+
+  async function changeStatus(idOrder, newStatus) {
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
+    });
+  }
+
+  document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      action: 'addProduct',
+      nama: document.getElementById('pNama').value,
+      kategori: document.getElementById('pKategori').value,
+      harga: document.getElementById('pHarga').value,
+      stok: document.getElementById('pStok').value,
+      gambar_url: document.getElementById('pGambar').value,
+      wilayah: 'Wilayah_1'
+    };
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const json = await res.json();
+    if (json.status === 'success') {
+      document.getElementById('addProductForm').reset();
+      loadAdminData();
+    }
+  });
+</script>
+</body>
+</html>
