@@ -36,7 +36,6 @@
       min-height: 100vh;
     }
 
-    /* Left Sidebar */
     .sidebar {
       width: 248px;
       background: var(--bg-surface);
@@ -126,7 +125,6 @@
       color: #fff;
     }
 
-    /* Main Content Area */
     .content-area {
       flex: 1;
       min-width: 0;
@@ -191,7 +189,6 @@
       margin: 0 auto;
     }
 
-    /* Quick Actions Pastel Cards */
     .qa-card {
       border-radius: 16px;
       padding: 16px 12px;
@@ -237,7 +234,6 @@
     .qa-amber { background: #fffbeb; }
     .qa-amber .qa-icon { background: #f59e0b; }
 
-    /* Surface Cards */
     .panel-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -277,7 +273,6 @@
       background-color: #f8fafc !important;
     }
 
-    /* KPI Stat Cards */
     .kpi-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -386,7 +381,6 @@
 
   <!-- Dashboard Wrapper -->
   <div id="dashboardBox" class="admin-wrapper d-none">
-    <!-- Left Sidebar -->
     <aside class="sidebar" id="sidebarMenu">
       <div class="brand-box">
         <div class="brand-icon">P</div>
@@ -425,9 +419,7 @@
       </div>
     </aside>
 
-    <!-- Right Content Area -->
     <div class="content-area">
-      <!-- Top Header -->
       <header class="top-header">
         <div class="d-flex align-items-center gap-2 flex-grow-1">
           <button class="btn btn-light btn-sm d-lg-none" onclick="document.getElementById('sidebarMenu').classList.toggle('open')">
@@ -455,9 +447,7 @@
         </div>
       </header>
 
-      <!-- Main Body -->
       <main class="main-body">
-        <!-- Greeting & Header Action Row -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
           <div>
             <h4 class="fw-bold mb-0">Selamat datang, <span id="welcomeAdminName">Admin</span></h4>
@@ -474,7 +464,6 @@
           </div>
         </div>
 
-        <!-- Quick Actions Row -->
         <div class="mb-4">
           <div class="fw-bold small mb-2">Aksi Cepat <span class="text-muted fw-normal">• Pintasan operasional Wilayah 1</span></div>
           <div class="row g-2 g-md-3">
@@ -523,7 +512,6 @@
           </div>
         </div>
 
-        <!-- Overview Section -->
         <div id="overviewSection">
           <div class="row g-3 mb-4">
             <div class="col-lg-8">
@@ -557,7 +545,6 @@
             </div>
           </div>
 
-          <!-- 4 KPI Cards Row -->
           <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
               <div class="kpi-card kpi-primary">
@@ -594,12 +581,11 @@
           </div>
         </div>
 
-        <!-- Section: Pesanan Masuk -->
         <div id="ordersSection" class="panel-card mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h6 class="fw-bold mb-0">Daftar Pesanan Masuk</h6>
-              <small class="text-muted">Ubah status pesanan atau klik tombol Detail untuk melihat info lengkap</small>
+              <small class="text-muted">Memilih status Batal akan meminta alasan & menyiapkan pesan WA ke pemesan</small>
             </div>
             <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;" onchange="renderOrdersTable()">
               <option value="">Semua Status</option>
@@ -628,7 +614,6 @@
           </div>
         </div>
 
-        <!-- Section: Kelola Produk -->
         <div id="productsSection" class="panel-card mb-4 d-none">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
@@ -657,7 +642,6 @@
           </div>
         </div>
 
-        <!-- Section: Log Error Trial -->
         <div id="errorsSection" class="panel-card d-none">
           <div class="mb-3">
             <h6 class="fw-bold mb-0 text-danger">Log Error Trial</h6>
@@ -678,6 +662,51 @@
           </div>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- Pop-Up Modal: Alasan Pembatalan & Notifikasi WA Pemesan -->
+  <div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold text-danger">Batalkan Pesanan</h5>
+            <div class="small text-muted">ID Order: <strong id="cancelOrderIdLabel">-</strong> • Pemesan: <span id="cancelBuyerNameLabel">-</span></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="cancelModalDismissed()"></button>
+        </div>
+        <div class="modal-body">
+          <form id="cancelOrderForm">
+            <input type="hidden" id="cancelOrderId">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Keterangan Alasan Pembatalan</label>
+              <textarea id="cancelReasonInput" class="form-control" rows="3" placeholder="Contoh: Stok barang baru saja habis atau alamat di luar jangkauan Wilayah 1." required></textarea>
+            </div>
+            <div class="form-text small mb-3">
+              Pesan pembatalan otomatis akan dikirim ke nomor WA pemesan (<span id="cancelBuyerWaLabel">-</span>).
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-light border rounded-3 w-50" data-bs-dismiss="modal" onclick="cancelModalDismissed()">Batal Ubah</button>
+              <button type="submit" id="btnConfirmCancel" class="btn btn-danger rounded-3 w-50 fw-semibold">Simpan & Kirim WA</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-Up Modal: Link Cadangan WA Pembeli Setelah Dibatalkan -->
+  <div class="modal fade" id="waBuyerSentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 text-center p-3">
+        <h6 class="fw-bold mb-1">Status Dibatalkan</h6>
+        <p class="small text-muted mb-3">Pesan pembatalan ke pemesan telah disiapkan. Jika tab WhatsApp tidak terbuka otomatis, klik tombol di bawah:</p>
+        <a id="waBuyerManualLink" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm rounded-3 w-100 py-2 mb-2">
+          <i class="bi bi-whatsapp me-1"></i> Kirim WA ke Pemesan
+        </a>
+        <button type="button" class="btn btn-light btn-sm rounded-3 w-100" data-bs-dismiss="modal">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -823,6 +852,8 @@
     let allProducts = [];
     let allErrors = [];
     let addProdModalInstance = null;
+    let cancelModalInstance = null;
+    let pendingCancelOrder = null;
 
     document.getElementById('todayDateLabel').innerText = new Date().toLocaleDateString('id-ID', {
       day: '2-digit', month: 'short', year: 'numeric'
@@ -884,27 +915,10 @@
       const productsEl = document.getElementById('productsSection');
       const errorsEl = document.getElementById('errorsSection');
 
-      if (section === 'overview') {
-        overviewEl.classList.remove('d-none');
-        ordersEl.classList.remove('d-none');
-        productsEl.classList.add('d-none');
-        errorsEl.classList.add('d-none');
-      } else if (section === 'orders') {
-        overviewEl.classList.add('d-none');
-        ordersEl.classList.remove('d-none');
-        productsEl.classList.add('d-none');
-        errorsEl.classList.add('d-none');
-      } else if (section === 'products') {
-        overviewEl.classList.add('d-none');
-        ordersEl.classList.add('d-none');
-        productsEl.classList.remove('d-none');
-        errorsEl.classList.add('d-none');
-      } else if (section === 'errors') {
-        overviewEl.classList.add('d-none');
-        ordersEl.classList.add('d-none');
-        productsEl.classList.add('d-none');
-        errorsEl.classList.remove('d-none');
-      }
+      overviewEl.classList.toggle('d-none', section !== 'overview');
+      ordersEl.classList.toggle('d-none', !(section === 'overview' || section === 'orders'));
+      productsEl.classList.toggle('d-none', section !== 'products');
+      errorsEl.classList.toggle('d-none', section !== 'errors');
 
       document.getElementById('sidebarMenu').classList.remove('open');
     }
@@ -1016,7 +1030,7 @@
           <div class="p-2 rounded-3 border bg-light-subtle small feed-row-clickable" onclick="openOrderDetail('${o.id_order}')">
             <div class="d-flex justify-content-between">
               <strong class="text-dark">${o.nama_pembeli}</strong>
-              <span class="badge rounded-pill bg-warning-subtle text-warning">${o.status_order}</span>
+              <span class="badge rounded-pill ${o.status_order === 'Batal' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning'}">${o.status_order}</span>
             </div>
             <div class="text-muted text-truncate" style="font-size:0.75rem;">${o.detail_item}</div>
             <div class="fw-semibold mt-1" style="color:var(--brand-orange);font-size:0.76rem;">
@@ -1076,7 +1090,7 @@
             <td>${o.detail_item}</td>
             <td class="fw-bold">Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')}</td>
             <td>
-              <select class="form-select form-select-sm rounded-3" onchange="changeStatus('${o.id_order}', this.value)">
+              <select class="form-select form-select-sm rounded-3" onchange="handleOrderStatusChange('${o.id_order}', this.value)">
                 ${['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Batal'].map(st =>
                   `<option value="${st}" ${o.status_order === st ? 'selected' : ''}>${st}</option>`
                 ).join('')}
@@ -1087,6 +1101,111 @@
             </td>
           </tr>
         `).join('');
+    }
+
+    function handleOrderStatusChange(idOrder, newStatus) {
+      if (newStatus === 'Batal') {
+        const ord = allOrders.find(o => String(o.id_order) === String(idOrder));
+        pendingCancelOrder = ord || { id_order: idOrder };
+        document.getElementById('cancelOrderId').value = idOrder;
+        document.getElementById('cancelOrderIdLabel').innerText = idOrder;
+        document.getElementById('cancelBuyerNameLabel').innerText = (ord && ord.nama_pembeli) || 'Pemesan';
+        document.getElementById('cancelBuyerWaLabel').innerText = (ord && ord.no_wa) || '-';
+        document.getElementById('cancelReasonInput').value = '';
+        cancelModalInstance = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+        cancelModalInstance.show();
+        setTimeout(() => document.getElementById('cancelReasonInput').focus(), 200);
+        return;
+      }
+      changeStatus(idOrder, newStatus);
+    }
+
+    function cancelModalDismissed() {
+      pendingCancelOrder = null;
+      renderOrdersTable();
+    }
+
+    function buildBuyerCancelWhatsApp(ord, reason) {
+      const waClean = normalizeWa(ord.no_wa);
+      const text = [
+        `Halo *${ord.nama_pembeli || 'Kak'}*, mohon maaf pesanan Anda di *PasarKita* (Wilayah 1) *DIBATALKAN* oleh admin.`,
+        "",
+        `*ID Order:* ${ord.id_order}`,
+        `*Item:* ${ord.detail_item || '-'}`,
+        `*Total:* Rp ${Number(ord.total_harga || 0).toLocaleString('id-ID')}`,
+        `*Keterangan Pembatalan:* ${reason}`,
+        "",
+        "Silakan balas pesan ini jika ada pertanyaan lebih lanjut."
+      ].join("\n");
+
+      return {
+        waClean: waClean,
+        url: waClean ? `https://wa.me/${waClean}?text=${encodeURIComponent(text)}` : ''
+      };
+    }
+
+    document.getElementById('cancelOrderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idOrder = document.getElementById('cancelOrderId').value;
+      const reason = document.getElementById('cancelReasonInput').value.trim();
+      if (!reason) return alert('Tuliskan keterangan alasan pembatalan.');
+
+      const btn = document.getElementById('btnConfirmCancel');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      const targetOrder = pendingCancelOrder || allOrders.find(o => String(o.id_order) === String(idOrder)) || { id_order: idOrder };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: 'Batal' })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          if (cancelModalInstance) cancelModalInstance.hide();
+          pendingCancelOrder = null;
+          showToast(`Pesanan ${idOrder} ditandai Batal.`);
+          await loadAdminData();
+
+          const waInfo = buildBuyerCancelWhatsApp(targetOrder, reason);
+          if (waInfo.url) {
+            document.getElementById('waBuyerManualLink').href = waInfo.url;
+            new bootstrap.Modal(document.getElementById('waBuyerSentModal')).show();
+            setTimeout(() => {
+              window.open(waInfo.url, '_blank', 'noopener');
+            }, 500);
+          } else {
+            alert('Status diubah ke Batal, tetapi nomor WA pemesan tidak valid untuk dibuka otomatis.');
+          }
+        } else {
+          alert(json.message || 'Gagal membatalkan pesanan');
+        }
+      } catch (err) {
+        alert('Terjadi gangguan jaringan saat mengubah status.');
+        reportClientError('admin:cancelOrder:network', err.message || err, `${idOrder} | ${reason}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Simpan & Kirim WA';
+      }
+    });
+
+    async function changeStatus(idOrder, newStatus) {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          showToast(`Status ${idOrder} diubah ke "${newStatus}".`);
+        } else {
+          alert(json.message || 'Gagal mengubah status');
+        }
+        loadAdminData();
+      } catch (err) {
+        reportClientError('admin:changeStatus:network', err.message || err, `${idOrder} -> ${newStatus}`);
+      }
     }
 
     function renderProductsTable() {
@@ -1167,24 +1286,6 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('File CSV pesanan berhasil diunduh.');
-    }
-
-    async function changeStatus(idOrder, newStatus) {
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          showToast(`Status ${idOrder} diubah ke "${newStatus}".`);
-        } else {
-          alert(json.message || 'Gagal mengubah status');
-        }
-        loadAdminData();
-      } catch (err) {
-        reportClientError('admin:changeStatus:network', err.message || err, `${idOrder} -> ${newStatus}`);
-      }
     }
 
     document.getElementById('addProductForm').addEventListener('submit', async (e) => {
