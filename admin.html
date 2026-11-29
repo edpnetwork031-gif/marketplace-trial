@@ -3,135 +3,349 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Console - PasarKita Wilayah 1</title>
+  <title>Admin Dashboard - PasarKita Wilayah 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #f4f6fb;
+      --bg-page: #f8f9fc;
       --bg-surface: #ffffff;
-      --bg-muted: #eef2f7;
-      --text-main: #111827;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
       --text-muted: #64748b;
       --border-soft: #e2e8f0;
-      --accent: #5b5ce6;
-      --accent-hover: #494ad1;
+      --brand-orange: #ff642e;
+      --brand-orange-hover: #e8531f;
+      --brand-orange-soft: #fff2ed;
     }
 
+    * { box-sizing: border-box; }
+
     body {
+      margin: 0;
       background-color: var(--bg-page);
       color: var(--text-main);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    .top-nav {
+    /* Layout Shell */
+    .admin-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 248px;
       background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
       position: sticky;
       top: 0;
-      z-index: 100;
+      height: 100vh;
+      z-index: 1020;
+      transition: transform 0.2s ease;
     }
 
-    .brand-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #7c7eff, var(--accent));
-      display: inline-block;
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--bg-muted);
+      margin-bottom: 14px;
     }
 
-    .main-shell {
-      max-width: 1220px;
-      margin: 24px auto 56px;
-      padding: 0 16px;
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--brand-orange);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
     }
 
-    .surface-card {
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      padding: 10px 12px 6px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .side-link:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .side-link.active {
+      background: var(--brand-orange);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 100, 46, 0.25);
+    }
+
+    .side-link .badge-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--brand-orange-soft);
+      color: var(--brand-orange);
+      font-weight: 700;
+    }
+
+    .side-link.active .badge-pill {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* Main Content Area */
+    .content-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .top-header {
       background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
     }
 
-    .btn-accent {
-      background: var(--accent);
+    .global-search {
+      background: var(--bg-muted);
+      border-radius: 12px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .global-search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 0.84rem;
+    }
+
+    .btn-orange {
+      background: var(--brand-orange);
       color: #fff;
       border: none;
-      border-radius: 999px;
+      border-radius: 10px;
       font-weight: 600;
-      font-size: 0.85rem;
-      padding: 8px 18px;
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .btn-accent:hover {
-      background: var(--accent-hover);
+    .btn-orange:hover {
+      background: var(--brand-orange-hover);
       color: #fff;
     }
 
-    .nav-pills .nav-link {
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.86rem;
-      border-radius: 999px;
-      padding: 7px 16px;
+    .main-body {
+      padding: 22px 24px 48px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    .nav-pills .nav-link.active {
-      background-color: var(--accent);
+    /* Quick Actions Pastel Cards */
+    .qa-card {
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+    }
+
+    .qa-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .qa-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
     }
 
-    .stat-pill {
+    .qa-orange { background: #fff4ef; }
+    .qa-orange .qa-icon { background: #ff642e; }
+
+    .qa-green { background: #eefbf3; }
+    .qa-green .qa-icon { background: #10b981; }
+
+    .qa-pink { background: #fdf2f8; }
+    .qa-pink .qa-icon { background: #ec4899; }
+
+    .qa-blue { background: #eff6ff; }
+    .qa-blue .qa-icon { background: #0ea5e9; }
+
+    .qa-purple { background: #f5f3ff; }
+    .qa-purple .qa-icon { background: #8b5cf6; }
+
+    .qa-amber { background: #fffbeb; }
+    .qa-amber .qa-icon { background: #f59e0b; }
+
+    /* Surface Cards */
+    .panel-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.02);
     }
 
+    /* Spotlight Product Mini Cards */
+    .spot-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 8px;
+      background: #fff;
+      height: 100%;
+    }
+
+    .spot-item img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: var(--bg-muted);
+    }
+
+    /* KPI Stat Cards (First card full orange like reference) */
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px 20px;
+      height: 100%;
+    }
+
+    .kpi-card.kpi-primary {
+      background: linear-gradient(135deg, #ff6d38 0%, #ff541e 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 10px 24px rgba(255, 100, 46, 0.25);
+    }
+
+    .kpi-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .kpi-primary .kpi-icon-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    /* Table Styling */
     .table thead th {
-      background-color: #f8fafc;
+      background: #f8fafc;
       color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       border-bottom: 1px solid var(--border-soft);
+      padding: 10px 12px;
+    }
+
+    .table tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1f5f9;
     }
 
     .prod-thumb-sm {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       object-fit: cover;
       background: var(--bg-muted);
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 0 0 40px rgba(15, 23, 42, 0.2);
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Topbar -->
-  <header class="top-nav py-2">
-    <div class="main-shell my-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <span class="brand-dot"></span>
-        <span class="fw-bold">PasarKita</span>
-        <span class="badge rounded-pill text-bg-light border text-secondary ms-1">Admin Console • Wilayah 1</span>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <a href="index.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Lihat Toko</a>
-        <button id="btnLogout" class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" onclick="logoutAdmin()">Keluar</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Box Login Admin -->
-  <div id="loginBox" class="main-shell" style="max-width: 420px; margin-top: 48px;">
-    <div class="surface-card p-4">
-      <div class="text-center mb-3">
-        <h5 class="fw-bold mb-1">Login Pengelola Wilayah 1</h5>
-        <p class="small text-muted mb-0">Masuk untuk mengelola pesanan dan katalog produk</p>
+  <!-- Login Screen -->
+  <div id="loginBox" class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="panel-card" style="width: 100%; max-width: 400px;">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="brand-icon">P</div>
+        <div>
+          <div class="fw-bold">PasarKita Admin</div>
+          <div class="text-muted small">Wilayah 1 • Trial Console</div>
+        </div>
       </div>
       <form id="loginForm">
         <div class="mb-2">
@@ -142,59 +356,239 @@
           <label class="form-label small fw-semibold">PIN</label>
           <input type="password" id="adminPin" class="form-control" value="123456" required>
         </div>
-        <button type="submit" id="btnLogin" class="btn-accent w-100 py-2">Masuk ke Dashboard</button>
+        <button type="submit" id="btnLogin" class="btn-orange w-100 justify-content-center py-2">
+          Masuk ke Dashboard
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- Dashboard Admin -->
-  <main id="dashboardBox" class="main-shell d-none">
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="stat-pill">
-          <div class="small text-muted">Total Pesanan</div>
-          <div class="fs-5 fw-bold" id="statTotalOrder">0</div>
+  <!-- Dashboard Wrapper -->
+  <div id="dashboardBox" class="admin-wrapper d-none">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="brand-box">
+        <div class="brand-icon">P</div>
+        <div>
+          <div class="fw-bold lh-1">PasarKita</div>
+          <small class="text-muted" style="font-size: 0.72rem;">Wilayah 1 Trial</small>
         </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="stat-pill">
-          <div class="small text-muted">Menunggu Konfirmasi</div>
-          <div class="fs-5 fw-bold text-warning" id="statPendingOrder">0</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="stat-pill">
-          <div class="small text-muted">Produk Aktif</div>
-          <div class="fs-5 fw-bold text-primary" id="statActiveProd">0</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3">
-        <div class="stat-pill">
-          <div class="small text-muted">Log Error</div>
-          <div class="fs-5 fw-bold text-danger" id="statTotalError">0</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="surface-card p-3 p-md-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
-        <ul class="nav nav-pills gap-1" id="adminTabs">
-          <li class="nav-item">
-            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabOrders">Pesanan Masuk</button>
-          </li>
-          <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabProducts">Kelola Produk</button>
-          </li>
-          <li class="nav-item">
-            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabErrors">Log Error Trial</button>
-          </li>
-        </ul>
-        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadAdminData()">Refresh Data</button>
       </div>
 
-      <div class="tab-content">
-        <!-- Tab Pesanan -->
-        <div class="tab-pane fade show active" id="tabOrders">
+      <div class="nav-section-label">Utama</div>
+      <button class="side-link active" data-section="overview" onclick="switchSection('overview', this)">
+        <span><i class="bi bi-grid-1x2-fill me-2"></i>Dashboard</span>
+      </button>
+      <button class="side-link" data-section="orders" onclick="switchSection('orders', this)">
+        <span><i class="bi bi-bag-check me-2"></i>Pesanan Masuk</span>
+        <span class="badge-pill" id="sideOrderBadge">0</span>
+      </button>
+      <button class="side-link" data-section="products" onclick="switchSection('products', this)">
+        <span><i class="bi bi-box-seam me-2"></i>Kelola Produk</span>
+      </button>
+
+      <div class="nav-section-label mt-2">Operasional & Trial</div>
+      <button class="side-link" data-section="errors" onclick="switchSection('errors', this)">
+        <span><i class="bi bi-exclamation-triangle me-2"></i>Log Error Trial</span>
+        <span class="badge-pill" id="sideErrorBadge">0</span>
+      </button>
+      <a href="index.html" target="_blank" class="side-link">
+        <span><i class="bi bi-shop me-2"></i>Buka Etalase Toko</span>
+        <i class="bi bi-box-arrow-up-right small"></i>
+      </a>
+
+      <div class="mt-auto pt-3 border-top">
+        <button class="side-link text-danger" onclick="logoutAdmin()">
+          <span><i class="bi bi-box-arrow-left me-2"></i>Keluar Sesi</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <div class="content-area">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="d-flex align-items-center gap-2 flex-grow-1">
+          <button class="btn btn-light btn-sm d-lg-none" onclick="document.getElementById('sidebarMenu').classList.toggle('open')">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div class="global-search">
+            <i class="bi bi-search text-muted small"></i>
+            <input type="text" id="globalSearchInput" placeholder="Cari ID order, nama pembeli, atau produk..." oninput="applyGlobalFilter()">
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light btn-sm border rounded-3 px-3 d-none d-sm-inline-flex align-items-center gap-1" onclick="loadAdminData()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+          <div class="d-flex align-items-center gap-2 ps-2 border-start">
+            <div class="rounded-circle bg-warning-subtle text-warning fw-bold d-flex align-items-center justify-content-center" style="width:34px;height:34px;font-size:0.8rem;">
+              W1
+            </div>
+            <div class="d-none d-md-block lh-sm">
+              <div class="fw-bold small" id="adminDisplayName">Admin Trial</div>
+              <div class="text-muted" style="font-size: 0.7rem;">Wilayah_1 • Online</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="main-body">
+        <!-- Greeting & Header Action Row -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h4 class="fw-bold mb-0">Selamat datang, <span id="welcomeAdminName">Admin</span></h4>
+            <div class="small text-muted">Ringkasan operasional & uji coba marketplace Wilayah 1</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="btn btn-white bg-white border btn-sm rounded-3 px-3 text-muted" id="todayDateLabel">Hari Ini</span>
+            <button class="btn btn-white bg-white border btn-sm rounded-3 px-3" onclick="exportOrdersCsv()">
+              <i class="bi bi-download me-1"></i> Export CSV
+            </button>
+            <button class="btn-orange" onclick="openAddProductFocus()">
+              <i class="bi bi-plus-lg"></i> Produk Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Actions Row (6 Pastel Cards like Reference) -->
+        <div class="mb-4">
+          <div class="fw-bold small mb-2">Aksi Cepat <span class="text-muted fw-normal">• Langsung menuju menu operasional</span></div>
+          <div class="row g-2 g-md-3">
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-orange" onclick="switchSection('orders')">
+                <div class="qa-icon"><i class="bi bi-receipt"></i></div>
+                <div class="fw-bold small">Pesanan Baru</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Cek & proses order</div>
+              </div>
+            </div>
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-green" onclick="openAddProductFocus()">
+                <div class="qa-icon"><i class="bi bi-plus-square"></i></div>
+                <div class="fw-bold small">Tambah Produk</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Input katalog baru</div>
+              </div>
+            </div>
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-pink" onclick="switchSection('products')">
+                <div class="qa-icon"><i class="bi bi-sliders"></i></div>
+                <div class="fw-bold small">Atur Stok</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Edit harga & status</div>
+              </div>
+            </div>
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-blue" onclick="window.open('index.html', '_blank')">
+                <div class="qa-icon"><i class="bi bi-shop-window"></i></div>
+                <div class="fw-bold small">Lihat Toko</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Tampilan pembeli</div>
+              </div>
+            </div>
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-purple" onclick="switchSection('errors')">
+                <div class="qa-icon"><i class="bi bi-bug"></i></div>
+                <div class="fw-bold small">Error Trial</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Pantau kendala sistem</div>
+              </div>
+            </div>
+            <div class="col-4 col-md-2">
+              <div class="qa-card qa-amber" onclick="exportOrdersCsv()">
+                <div class="qa-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                <div class="fw-bold small">Laporan CSV</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Unduh data pesanan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Product Spotlight + Latest Activity (Mirip Today's spotlight & Customers love it) -->
+        <div id="overviewSection">
+          <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+              <div class="panel-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <div class="fw-bold small">Katalog Aktif Wilayah 1</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Sorotan produk yang tampil di etalase pembeli</div>
+                  </div>
+                  <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="color: var(--brand-orange);" onclick="switchSection('products')">
+                    Semua produk →
+                  </button>
+                </div>
+                <div class="row g-2" id="spotlightProducts"></div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="panel-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <div class="fw-bold small">Pesanan Terbaru</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Aktivitas masuk terakhir</div>
+                  </div>
+                  <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="color: var(--brand-orange);" onclick="switchSection('orders')">
+                    Lihat semua
+                  </button>
+                </div>
+                <div id="recentOrdersFeed" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards Row (First card bright orange like reference) -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+              <div class="kpi-card kpi-primary">
+                <div class="kpi-icon-badge"><i class="bi bi-currency-dollar"></i></div>
+                <div class="text-uppercase fw-semibold" style="font-size: 0.7rem; opacity: 0.85;">Total Nilai Pesanan</div>
+                <div class="fs-4 fw-bold my-1" id="kpiRevenue">Rp 0</div>
+                <div style="font-size: 0.74rem; opacity: 0.9;">Akumulasi trial Wilayah 1</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="kpi-card">
+                <div class="kpi-icon-badge bg-success-subtle text-success"><i class="bi bi-bag-check-fill"></i></div>
+                <div class="text-uppercase text-muted fw-semibold" style="font-size: 0.7rem;">Total Pesanan</div>
+                <div class="fs-4 fw-bold my-1" id="statTotalOrder">0</div>
+                <div class="text-success" style="font-size: 0.74rem;"><span id="statPendingOrder">0</span> menunggu konfirmasi</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="kpi-card">
+                <div class="kpi-icon-badge bg-info-subtle text-info"><i class="bi bi-box2-heart-fill"></i></div>
+                <div class="text-uppercase text-muted fw-semibold" style="font-size: 0.7rem;">Produk Aktif</div>
+                <div class="fs-4 fw-bold my-1" id="statActiveProd">0</div>
+                <div class="text-muted" style="font-size: 0.74rem;">Siap dipesan di Wilayah 1</div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="kpi-card">
+                <div class="kpi-icon-badge bg-warning-subtle text-warning"><i class="bi bi-exclamation-circle-fill"></i></div>
+                <div class="text-uppercase text-muted fw-semibold" style="font-size: 0.7rem;">Log Error Trial</div>
+                <div class="fs-4 fw-bold my-1 text-danger" id="statTotalError">0</div>
+                <div class="text-muted" style="font-size: 0.74rem;">Catatan kendala teknis</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Pesanan Masuk -->
+        <div id="ordersSection" class="panel-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold mb-0">Daftar Pesanan Masuk</h6>
+              <small class="text-muted">Ubah status pesanan secara real-time ke Google Sheets</small>
+            </div>
+            <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;" onchange="renderOrdersTable()">
+              <option value="">Semua Status</option>
+              <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Dikirim">Dikirim</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Batal">Batal</option>
+            </select>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle small mb-0">
               <thead>
@@ -212,10 +606,17 @@
           </div>
         </div>
 
-        <!-- Tab Kelola Produk -->
-        <div class="tab-pane fade" id="tabProducts">
+        <!-- Section: Kelola Produk -->
+        <div id="productsSection" class="panel-card mb-4 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold mb-0">Kelola Produk Wilayah 1</h6>
+              <small class="text-muted">Tambah item baru, ubah harga/stok, atau nonaktifkan sementara</small>
+            </div>
+          </div>
+
           <div class="bg-light p-3 rounded-4 border mb-4">
-            <div class="small fw-bold mb-2 text-secondary">Tambah Produk Baru (Wilayah 1)</div>
+            <div class="small fw-bold mb-2 text-secondary">Form Tambah Produk Baru</div>
             <form id="addProductForm" class="row g-2">
               <div class="col-md-3">
                 <input type="text" id="pNama" class="form-control form-control-sm" placeholder="Nama Produk" required>
@@ -233,7 +634,7 @@
                 <input type="url" id="pGambar" class="form-control form-control-sm" placeholder="URL Gambar (opsional)">
               </div>
               <div class="col-md-1">
-                <button type="submit" id="btnAddProd" class="btn-accent w-100 py-1">+ Tambah</button>
+                <button type="submit" id="btnAddProd" class="btn-orange w-100 justify-content-center py-1">+ Simpan</button>
               </div>
             </form>
           </div>
@@ -255,8 +656,12 @@
           </div>
         </div>
 
-        <!-- Tab Error Log -->
-        <div class="tab-pane fade" id="tabErrors">
+        <!-- Section: Log Error Trial -->
+        <div id="errorsSection" class="panel-card d-none">
+          <div class="mb-3">
+            <h6 class="fw-bold mb-0 text-danger">Log Error Trial</h6>
+            <small class="text-muted">Rekaman otomatis kendala validasi, stok, maupun jaringan selama uji coba</small>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle small mb-0">
               <thead>
@@ -271,9 +676,9 @@
             </table>
           </div>
         </div>
-      </div>
+      </main>
     </div>
-  </main>
+  </div>
 
   <!-- Modal Edit Produk -->
   <div class="modal fade" id="editProductModal" tabindex="-1">
@@ -317,7 +722,7 @@
               <label class="form-label small fw-semibold">URL Gambar</label>
               <input type="url" id="editGambar" class="form-control" placeholder="https://...">
             </div>
-            <button type="submit" id="btnSaveEdit" class="btn-accent w-100 py-2">Simpan Perubahan</button>
+            <button type="submit" id="btnSaveEdit" class="btn-orange w-100 justify-content-center py-2">Simpan Perubahan</button>
           </form>
         </div>
       </div>
@@ -327,7 +732,13 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
+    let allOrders = [];
     let allProducts = [];
+    let allErrors = [];
+
+    document.getElementById('todayDateLabel').innerText = new Date().toLocaleDateString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
 
     function reportClientError(sumber, pesan, dataInput) {
       fetch(API_URL, {
@@ -346,15 +757,62 @@
     }
 
     function showDashboard() {
+      const savedName = sessionStorage.getItem('admin_name') || 'Admin Trial';
+      document.getElementById('adminDisplayName').innerText = savedName;
+      document.getElementById('welcomeAdminName').innerText = savedName;
       document.getElementById('loginBox').classList.add('d-none');
       document.getElementById('dashboardBox').classList.remove('d-none');
-      document.getElementById('btnLogout').classList.remove('d-none');
       loadAdminData();
     }
 
     function logoutAdmin() {
       sessionStorage.removeItem('admin_logged_in');
+      sessionStorage.removeItem('admin_name');
       location.reload();
+    }
+
+    function switchSection(section, btnEl) {
+      document.querySelectorAll('.side-link[data-section]').forEach(el => el.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const targetBtn = document.querySelector(`.side-link[data-section="${section}"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+      }
+
+      const overviewEl = document.getElementById('overviewSection');
+      const ordersEl = document.getElementById('ordersSection');
+      const productsEl = document.getElementById('productsSection');
+      const errorsEl = document.getElementById('errorsSection');
+
+      if (section === 'overview') {
+        overviewEl.classList.remove('d-none');
+        ordersEl.classList.remove('d-none');
+        productsEl.classList.add('d-none');
+        errorsEl.classList.add('d-none');
+      } else if (section === 'orders') {
+        overviewEl.classList.add('d-none');
+        ordersEl.classList.remove('d-none');
+        productsEl.classList.add('d-none');
+        errorsEl.classList.add('d-none');
+      } else if (section === 'products') {
+        overviewEl.classList.add('d-none');
+        ordersEl.classList.add('d-none');
+        productsEl.classList.remove('d-none');
+        errorsEl.classList.add('d-none');
+      } else if (section === 'errors') {
+        overviewEl.classList.add('d-none');
+        ordersEl.classList.add('d-none');
+        productsEl.classList.add('d-none');
+        errorsEl.classList.remove('d-none');
+      }
+
+      document.getElementById('sidebarMenu').classList.remove('open');
+    }
+
+    function openAddProductFocus() {
+      switchSection('products');
+      setTimeout(() => document.getElementById('pNama').focus(), 100);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -375,6 +833,9 @@
         const json = await res.json();
         if (json.status === 'success') {
           sessionStorage.setItem('admin_logged_in', '1');
+          if (json.admin && json.admin.nama) {
+            sessionStorage.setItem('admin_name', json.admin.nama);
+          }
           showDashboard();
         } else {
           alert(json.message || 'Login gagal');
@@ -396,92 +857,193 @@
           fetch(`${API_URL}?action=getErrors`).then(r => r.json())
         ]);
 
-        const orders = resOrd.data || [];
+        allOrders = resOrd.data || [];
         allProducts = resProd.data || [];
-        const errors = resErr.data || [];
+        allErrors = resErr.data || [];
 
-        document.getElementById('statTotalOrder').innerText = orders.length;
-        document.getElementById('statPendingOrder').innerText = orders.filter(o => o.status_order === 'Menunggu Konfirmasi').length;
-        document.getElementById('statActiveProd').innerText = allProducts.filter(p => p.status === 'Aktif').length;
-        document.getElementById('statTotalError').innerText = errors.length;
+        const pendingCount = allOrders.filter(o => o.status_order === 'Menunggu Konfirmasi').length;
+        const activeProdCount = allProducts.filter(p => p.status === 'Aktif').length;
+        const totalRevenue = allOrders
+          .filter(o => o.status_order !== 'Batal')
+          .reduce((sum, o) => sum + Number(o.total_harga || 0), 0);
 
-        const orderTbody = document.getElementById('orderTable');
-        orderTbody.innerHTML = orders.length === 0
-          ? '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pesanan masuk.</td></tr>'
-          : [...orders].reverse().map(o => `
-            <tr>
-              <td class="fw-semibold text-primary">${o.id_order}</td>
-              <td class="text-muted">${o.waktu}</td>
-              <td>
-                <div class="fw-semibold">${o.nama_pembeli}</div>
-                <div>${o.no_wa}</div>
-                <div class="text-muted">${o.alamat}</div>
-              </td>
-              <td>${o.detail_item}</td>
-              <td class="fw-bold">Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')}</td>
-              <td>
-                <select class="form-select form-select-sm rounded-pill" onchange="changeStatus('${o.id_order}', this.value)">
-                  ${['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Batal'].map(st =>
-                    `<option value="${st}" ${o.status_order === st ? 'selected' : ''}>${st}</option>`
-                  ).join('')}
-                </select>
-              </td>
-            </tr>
-          `).join('');
+        document.getElementById('kpiRevenue').innerText = 'Rp ' + totalRevenue.toLocaleString('id-ID');
+        document.getElementById('statTotalOrder').innerText = allOrders.length;
+        document.getElementById('statPendingOrder').innerText = pendingCount;
+        document.getElementById('statActiveProd').innerText = activeProdCount;
+        document.getElementById('statTotalError').innerText = allErrors.length;
+        document.getElementById('sideOrderBadge').innerText = pendingCount;
+        document.getElementById('sideErrorBadge').innerText = allErrors.length;
 
-        const prodTbody = document.getElementById('productTable');
-        prodTbody.innerHTML = allProducts.length === 0
-          ? '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada produk.</td></tr>'
-          : allProducts.map(p => {
-            const isAktif = p.status === 'Aktif';
-            const imgSrc = p.gambar_url || 'https://placehold.co/100x100/eef2ff/4f46e5?text=PRD';
-            return `
-              <tr>
-                <td>
-                  <div class="d-flex align-items-center gap-2">
-                    <img src="${imgSrc}" class="prod-thumb-sm" onerror="this.src='https://placehold.co/100x100/eef2ff/4f46e5?text=PRD'">
-                    <div>
-                      <div class="fw-semibold">${p.nama}</div>
-                      <div class="text-muted" style="font-size: 0.72rem;">${p.id_produk} • ${p.wilayah}</div>
-                    </div>
-                  </div>
-                </td>
-                <td><span class="badge rounded-pill bg-light text-secondary border">${p.kategori}</span></td>
-                <td class="fw-semibold">Rp ${Number(p.harga || 0).toLocaleString('id-ID')}</td>
-                <td><span class="fw-bold ${Number(p.stok) <= 2 ? 'text-danger' : ''}">${p.stok}</span></td>
-                <td>
-                  <span class="badge rounded-pill ${isAktif ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
-                    ${p.status}
-                  </span>
-                </td>
-                <td class="text-end">
-                  <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-primary" onclick="openEditModal('${p.id_produk}')">Edit</button>
-                    <button class="btn btn-outline-secondary" onclick="toggleProductStatus('${p.id_produk}')">
-                      ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
-                    </button>
-                    <button class="btn btn-outline-danger" onclick="deleteProduct('${p.id_produk}', '${String(p.nama).replace(/'/g, "\\'")}')">Hapus</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join('');
-
-        const errTbody = document.getElementById('errorTable');
-        errTbody.innerHTML = errors.length === 0
-          ? '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada catatan error.</td></tr>'
-          : [...errors].reverse().map(er => `
-            <tr>
-              <td class="text-muted">${er.waktu}</td>
-              <td class="fw-semibold">${er.sumber}</td>
-              <td class="text-danger">${er.pesan_error}</td>
-              <td class="text-muted">${er.data_input}</td>
-            </tr>
-          `).join('');
+        renderSpotlightAndFeed();
+        renderOrdersTable();
+        renderProductsTable();
+        renderErrorsTable();
       } catch (err) {
         alert('Gagal memuat data admin.');
         reportClientError('admin:loadData:network', err.message || err, '-');
       }
+    }
+
+    function renderSpotlightAndFeed() {
+      const spotEl = document.getElementById('spotlightProducts');
+      const activeList = allProducts.filter(p => p.status === 'Aktif').slice(0, 4);
+      spotEl.innerHTML = activeList.length === 0
+        ? '<div class="col-12 text-muted small py-3">Belum ada produk aktif.</div>'
+        : activeList.map(p => {
+          const imgSrc = p.gambar_url || 'https://placehold.co/300x200/fff2ed/ff642e?text=Produk';
+          return `
+            <div class="col-6 col-md-3">
+              <div class="spot-item">
+                <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x200/fff2ed/ff642e?text=Produk'">
+                <div class="fw-bold small text-truncate mt-2">${p.nama}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1" style="font-size:0.75rem;">
+                  <span class="fw-bold" style="color: var(--brand-orange);">Rp ${Number(p.harga || 0).toLocaleString('id-ID')}</span>
+                  <span class="text-muted">Stok ${p.stok}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      const feedEl = document.getElementById('recentOrdersFeed');
+      const latestOrders = [...allOrders].reverse().slice(0, 3);
+      feedEl.innerHTML = latestOrders.length === 0
+        ? '<div class="text-muted small py-3">Belum ada transaksi masuk.</div>'
+        : latestOrders.map(o => `
+          <div class="p-2 rounded-3 border bg-light-subtle small">
+            <div class="d-flex justify-content-between">
+              <strong class="text-dark">${o.nama_pembeli}</strong>
+              <span class="badge rounded-pill bg-warning-subtle text-warning">${o.status_order}</span>
+            </div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">${o.detail_item}</div>
+            <div class="fw-semibold mt-1" style="color:var(--brand-orange);font-size:0.76rem;">
+              Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')} • ${o.id_order}
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function applyGlobalFilter() {
+      renderOrdersTable();
+      renderProductsTable();
+    }
+
+    function renderOrdersTable() {
+      const kw = (document.getElementById('globalSearchInput').value || '').toLowerCase();
+      const statusFilter = document.getElementById('statusFilterSelect').value;
+
+      const filtered = [...allOrders].reverse().filter(o => {
+        const matchKw = !kw ||
+          String(o.id_order || '').toLowerCase().includes(kw) ||
+          String(o.nama_pembeli || '').toLowerCase().includes(kw) ||
+          String(o.detail_item || '').toLowerCase().includes(kw);
+        const matchSt = !statusFilter || o.status_order === statusFilter;
+        return matchKw && matchSt;
+      });
+
+      const orderTbody = document.getElementById('orderTable');
+      orderTbody.innerHTML = filtered.length === 0
+        ? '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada pesanan yang sesuai.</td></tr>'
+        : filtered.map(o => `
+          <tr>
+            <td class="fw-bold" style="color: var(--brand-orange);">${o.id_order}</td>
+            <td class="text-muted">${o.waktu}</td>
+            <td>
+              <div class="fw-semibold">${o.nama_pembeli}</div>
+              <div>${o.no_wa}</div>
+              <div class="text-muted">${o.alamat}</div>
+            </td>
+            <td>${o.detail_item}</td>
+            <td class="fw-bold">Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')}</td>
+            <td>
+              <select class="form-select form-select-sm rounded-3" onchange="changeStatus('${o.id_order}', this.value)">
+                ${['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Batal'].map(st =>
+                  `<option value="${st}" ${o.status_order === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    function renderProductsTable() {
+      const kw = (document.getElementById('globalSearchInput').value || '').toLowerCase();
+      const filtered = allProducts.filter(p =>
+        !kw ||
+        String(p.nama || '').toLowerCase().includes(kw) ||
+        String(p.kategori || '').toLowerCase().includes(kw) ||
+        String(p.id_produk || '').toLowerCase().includes(kw)
+      );
+
+      const prodTbody = document.getElementById('productTable');
+      prodTbody.innerHTML = filtered.length === 0
+        ? '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada produk yang sesuai.</td></tr>'
+        : filtered.map(p => {
+          const isAktif = p.status === 'Aktif';
+          const imgSrc = p.gambar_url || 'https://placehold.co/100x100/fff2ed/ff642e?text=PRD';
+          return `
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img src="${imgSrc}" class="prod-thumb-sm" onerror="this.src='https://placehold.co/100x100/fff2ed/ff642e?text=PRD'">
+                  <div>
+                    <div class="fw-semibold">${p.nama}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">${p.id_produk} • ${p.wilayah}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge rounded-pill bg-light text-secondary border">${p.kategori}</span></td>
+              <td class="fw-semibold">Rp ${Number(p.harga || 0).toLocaleString('id-ID')}</td>
+              <td><span class="fw-bold ${Number(p.stok) <= 2 ? 'text-danger' : ''}">${p.stok}</span></td>
+              <td>
+                <span class="badge rounded-pill ${isAktif ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                  ${p.status}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" onclick="openEditModal('${p.id_produk}')">Edit</button>
+                  <button class="btn btn-outline-secondary" onclick="toggleProductStatus('${p.id_produk}')">
+                    ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                  <button class="btn btn-outline-danger" onclick="deleteProduct('${p.id_produk}', '${String(p.nama).replace(/'/g, "\\'")}')">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function renderErrorsTable() {
+      const errTbody = document.getElementById('errorTable');
+      errTbody.innerHTML = allErrors.length === 0
+        ? '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada catatan error.</td></tr>'
+        : [...allErrors].reverse().map(er => `
+          <tr>
+            <td class="text-muted">${er.waktu}</td>
+            <td class="fw-semibold">${er.sumber}</td>
+            <td class="text-danger">${er.pesan_error}</td>
+            <td class="text-muted">${er.data_input}</td>
+          </tr>
+        `).join('');
+    }
+
+    function exportOrdersCsv() {
+      if (!allOrders.length) return alert('Belum ada data pesanan untuk diexport.');
+      const headers = ['id_order', 'waktu', 'nama_pembeli', 'no_wa', 'alamat', 'detail_item', 'total_harga', 'status_order'];
+      const csvRows = [headers.join(',')];
+      allOrders.forEach(o => {
+        const row = headers.map(h => `"${String(o[h] || '').replace(/"/g, '""')}"`);
+        csvRows.push(row.join(','));
+      });
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pesanan_wilayah1_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function changeStatus(idOrder, newStatus) {
@@ -527,7 +1089,7 @@
         reportClientError('admin:addProduct:network', err.message || err, JSON.stringify(payload));
       } finally {
         btn.disabled = false;
-        btn.innerText = '+ Tambah';
+        btn.innerText = '+ Simpan';
       }
     });
 
