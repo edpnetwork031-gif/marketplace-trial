@@ -149,7 +149,6 @@
 
   <!-- Dashboard Admin -->
   <main id="dashboardBox" class="main-shell d-none">
-    <!-- Ringkasan Cepat -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
         <div class="stat-pill">
@@ -330,7 +329,18 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
     let allProducts = [];
 
-    // Cek sesi login tersimpan di tab browser
+    function reportClientError(sumber, pesan, dataInput) {
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'logClientError',
+          sumber: sumber,
+          pesan_error: String(pesan),
+          data_input: String(dataInput || '-')
+        })
+      }).catch(() => {});
+    }
+
     if (sessionStorage.getItem('admin_logged_in') === '1') {
       showDashboard();
     }
@@ -371,6 +381,7 @@
         }
       } catch (err) {
         alert('Gagal terhubung ke server API.');
+        reportClientError('admin:login:network', err.message || err, '-');
       } finally {
         btn.disabled = false;
         btn.innerText = 'Masuk ke Dashboard';
@@ -389,13 +400,11 @@
         allProducts = resProd.data || [];
         const errors = resErr.data || [];
 
-        // Update ringkasan statistik
         document.getElementById('statTotalOrder').innerText = orders.length;
         document.getElementById('statPendingOrder').innerText = orders.filter(o => o.status_order === 'Menunggu Konfirmasi').length;
         document.getElementById('statActiveProd').innerText = allProducts.filter(p => p.status === 'Aktif').length;
         document.getElementById('statTotalError').innerText = errors.length;
 
-        // Render tabel pesanan
         const orderTbody = document.getElementById('orderTable');
         orderTbody.innerHTML = orders.length === 0
           ? '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada pesanan masuk.</td></tr>'
@@ -420,7 +429,6 @@
             </tr>
           `).join('');
 
-        // Render tabel produk
         const prodTbody = document.getElementById('productTable');
         prodTbody.innerHTML = allProducts.length === 0
           ? '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada produk.</td></tr>'
@@ -459,7 +467,6 @@
             `;
           }).join('');
 
-        // Render tabel error
         const errTbody = document.getElementById('errorTable');
         errTbody.innerHTML = errors.length === 0
           ? '<tr><td colspan="4" class="text-center text-muted py-4">Belum ada catatan error.</td></tr>'
@@ -473,15 +480,22 @@
           `).join('');
       } catch (err) {
         alert('Gagal memuat data admin.');
+        reportClientError('admin:loadData:network', err.message || err, '-');
       }
     }
 
     async function changeStatus(idOrder, newStatus) {
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
-      });
-      loadAdminData();
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') alert(json.message || 'Gagal mengubah status');
+        loadAdminData();
+      } catch (err) {
+        reportClientError('admin:changeStatus:network', err.message || err, `${idOrder} -> ${newStatus}`);
+      }
     }
 
     document.getElementById('addProductForm').addEventListener('submit', async (e) => {
@@ -509,6 +523,8 @@
         } else {
           alert('Gagal menambah produk: ' + json.message);
         }
+      } catch (err) {
+        reportClientError('admin:addProduct:network', err.message || err, JSON.stringify(payload));
       } finally {
         btn.disabled = false;
         btn.innerText = '+ Tambah';
@@ -554,6 +570,8 @@
         } else {
           alert('Gagal menyimpan perubahan: ' + json.message);
         }
+      } catch (err) {
+        reportClientError('admin:editProduct:network', err.message || err, JSON.stringify(payload));
       } finally {
         btn.disabled = false;
         btn.innerText = 'Simpan Perubahan';
