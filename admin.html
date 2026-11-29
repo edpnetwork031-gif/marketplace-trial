@@ -31,7 +31,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Layout Shell */
     .admin-wrapper {
       display: flex;
       min-height: 100vh;
@@ -135,7 +134,6 @@
       flex-direction: column;
     }
 
-    /* Top Header */
     .top-header {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-soft);
@@ -248,13 +246,18 @@
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.02);
     }
 
-    /* Spotlight Product Mini Cards */
     .spot-item {
       border: 1px solid var(--border-soft);
       border-radius: 14px;
       padding: 8px;
       background: #fff;
       height: 100%;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .spot-item:hover {
+      border-color: var(--brand-orange);
     }
 
     .spot-item img {
@@ -265,7 +268,16 @@
       background: var(--bg-muted);
     }
 
-    /* KPI Stat Cards (First card full orange like reference) */
+    .feed-row-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .feed-row-clickable:hover {
+      background-color: #f8fafc !important;
+    }
+
+    /* KPI Stat Cards */
     .kpi-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
@@ -297,7 +309,6 @@
       color: #fff;
     }
 
-    /* Table Styling */
     .table thead th {
       background: #f8fafc;
       color: var(--text-muted);
@@ -336,6 +347,16 @@
   </style>
 </head>
 <body>
+
+  <!-- Toast Notifikasi -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2000;">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0 rounded-3" role="alert">
+      <div class="d-flex">
+        <div class="toast-body small" id="toastMessage">Tersimpan.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
 
   <!-- Login Screen -->
   <div id="loginBox" class="min-vh-100 d-flex align-items-center justify-content-center p-3">
@@ -414,7 +435,7 @@
           </button>
           <div class="global-search">
             <i class="bi bi-search text-muted small"></i>
-            <input type="text" id="globalSearchInput" placeholder="Cari ID order, nama pembeli, atau produk..." oninput="applyGlobalFilter()">
+            <input type="text" id="globalSearchInput" placeholder="Cari ID order, pembeli, atau produk..." oninput="applyGlobalFilter()">
           </div>
         </div>
 
@@ -443,19 +464,19 @@
             <div class="small text-muted">Ringkasan operasional & uji coba marketplace Wilayah 1</div>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <span class="btn btn-white bg-white border btn-sm rounded-3 px-3 text-muted" id="todayDateLabel">Hari Ini</span>
-            <button class="btn btn-white bg-white border btn-sm rounded-3 px-3" onclick="exportOrdersCsv()">
+            <span class="btn bg-white border btn-sm rounded-3 px-3 text-muted" id="todayDateLabel">Hari Ini</span>
+            <button class="btn bg-white border btn-sm rounded-3 px-3" onclick="exportOrdersCsv()">
               <i class="bi bi-download me-1"></i> Export CSV
             </button>
-            <button class="btn-orange" onclick="openAddProductFocus()">
-              <i class="bi bi-plus-lg"></i> Produk Baru
+            <button class="btn-orange" onclick="openAddProductModal()">
+              <i class="bi bi-plus-lg"></i> Tambah Produk
             </button>
           </div>
         </div>
 
-        <!-- Quick Actions Row (6 Pastel Cards like Reference) -->
+        <!-- Quick Actions Row -->
         <div class="mb-4">
-          <div class="fw-bold small mb-2">Aksi Cepat <span class="text-muted fw-normal">• Langsung menuju menu operasional</span></div>
+          <div class="fw-bold small mb-2">Aksi Cepat <span class="text-muted fw-normal">• Pintasan operasional Wilayah 1</span></div>
           <div class="row g-2 g-md-3">
             <div class="col-4 col-md-2">
               <div class="qa-card qa-orange" onclick="switchSection('orders')">
@@ -465,10 +486,10 @@
               </div>
             </div>
             <div class="col-4 col-md-2">
-              <div class="qa-card qa-green" onclick="openAddProductFocus()">
+              <div class="qa-card qa-green" onclick="openAddProductModal()">
                 <div class="qa-icon"><i class="bi bi-plus-square"></i></div>
                 <div class="fw-bold small">Tambah Produk</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Input katalog baru</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Pop-up form produk</div>
               </div>
             </div>
             <div class="col-4 col-md-2">
@@ -482,7 +503,7 @@
               <div class="qa-card qa-blue" onclick="window.open('index.html', '_blank')">
                 <div class="qa-icon"><i class="bi bi-shop-window"></i></div>
                 <div class="fw-bold small">Lihat Toko</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Tampilan pembeli</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Etalase pembeli</div>
               </div>
             </div>
             <div class="col-4 col-md-2">
@@ -502,7 +523,7 @@
           </div>
         </div>
 
-        <!-- Middle Row: Product Spotlight + Latest Activity (Mirip Today's spotlight & Customers love it) -->
+        <!-- Overview Section -->
         <div id="overviewSection">
           <div class="row g-3 mb-4">
             <div class="col-lg-8">
@@ -510,10 +531,10 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <div class="fw-bold small">Katalog Aktif Wilayah 1</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">Sorotan produk yang tampil di etalase pembeli</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Klik produk untuk langsung mengedit harga atau stok</div>
                   </div>
                   <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="color: var(--brand-orange);" onclick="switchSection('products')">
-                    Semua produk →
+                    Kelola semua →
                   </button>
                 </div>
                 <div class="row g-2" id="spotlightProducts"></div>
@@ -525,7 +546,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <div class="fw-bold small">Pesanan Terbaru</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">Aktivitas masuk terakhir</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Klik item untuk lihat detail & chat WA</div>
                   </div>
                   <button class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="color: var(--brand-orange);" onclick="switchSection('orders')">
                     Lihat semua
@@ -536,7 +557,7 @@
             </div>
           </div>
 
-          <!-- 4 KPI Cards Row (First card bright orange like reference) -->
+          <!-- 4 KPI Cards Row -->
           <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
               <div class="kpi-card kpi-primary">
@@ -578,7 +599,7 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h6 class="fw-bold mb-0">Daftar Pesanan Masuk</h6>
-              <small class="text-muted">Ubah status pesanan secara real-time ke Google Sheets</small>
+              <small class="text-muted">Ubah status pesanan atau klik tombol Detail untuk melihat info lengkap</small>
             </div>
             <select id="statusFilterSelect" class="form-select form-select-sm" style="width: auto;" onchange="renderOrdersTable()">
               <option value="">Semua Status</option>
@@ -595,10 +616,11 @@
                 <tr>
                   <th>ID Order</th>
                   <th>Waktu</th>
-                  <th>Pembeli & Alamat</th>
+                  <th>Pembeli</th>
                   <th>Detail Item</th>
                   <th>Total</th>
-                  <th style="min-width: 175px;">Status</th>
+                  <th style="min-width: 170px;">Status</th>
+                  <th class="text-end">Detail</th>
                 </tr>
               </thead>
               <tbody id="orderTable"></tbody>
@@ -608,35 +630,14 @@
 
         <!-- Section: Kelola Produk -->
         <div id="productsSection" class="panel-card mb-4 d-none">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h6 class="fw-bold mb-0">Kelola Produk Wilayah 1</h6>
-              <small class="text-muted">Tambah item baru, ubah harga/stok, atau nonaktifkan sementara</small>
+              <small class="text-muted">Tambah item via pop-up, edit harga/stok, atau nonaktifkan produk</small>
             </div>
-          </div>
-
-          <div class="bg-light p-3 rounded-4 border mb-4">
-            <div class="small fw-bold mb-2 text-secondary">Form Tambah Produk Baru</div>
-            <form id="addProductForm" class="row g-2">
-              <div class="col-md-3">
-                <input type="text" id="pNama" class="form-control form-control-sm" placeholder="Nama Produk" required>
-              </div>
-              <div class="col-md-2">
-                <input type="text" id="pKategori" class="form-control form-control-sm" placeholder="Kategori (cth: Sembako)" required>
-              </div>
-              <div class="col-md-2">
-                <input type="number" id="pHarga" class="form-control form-control-sm" placeholder="Harga (Rp)" min="0" required>
-              </div>
-              <div class="col-md-1">
-                <input type="number" id="pStok" class="form-control form-control-sm" placeholder="Stok" min="0" required>
-              </div>
-              <div class="col-md-3">
-                <input type="url" id="pGambar" class="form-control form-control-sm" placeholder="URL Gambar (opsional)">
-              </div>
-              <div class="col-md-1">
-                <button type="submit" id="btnAddProd" class="btn-orange w-100 justify-content-center py-1">+ Simpan</button>
-              </div>
-            </form>
+            <button class="btn-orange" onclick="openAddProductModal()">
+              <i class="bi bi-plus-lg"></i> Tambah Produk Baru
+            </button>
           </div>
 
           <div class="table-responsive">
@@ -680,7 +681,59 @@
     </div>
   </div>
 
-  <!-- Modal Edit Produk -->
+  <!-- Pop-Up Modal: Tambah Produk Baru -->
+  <div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold">Tambah Produk Baru</h5>
+            <div class="small text-muted">Produk akan langsung ditambahkan ke katalog Wilayah_1</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addProductForm">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nama Produk</label>
+              <input type="text" id="pNama" class="form-control" placeholder="Contoh: Beras Ramos 5 kg" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Kategori</label>
+                <input type="text" id="pKategori" class="form-control" placeholder="Contoh: Sembako" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Wilayah</label>
+                <input type="text" id="pWilayah" class="form-control bg-light" value="Wilayah_1" readonly>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Harga (Rp)</label>
+                <input type="number" id="pHarga" class="form-control" placeholder="0" min="0" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Stok Awal</label>
+                <input type="number" id="pStok" class="form-control" placeholder="0" min="0" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">URL Gambar (Opsional)</label>
+              <input type="url" id="pGambar" class="form-control" placeholder="https://...">
+              <div class="form-text" style="font-size:0.72rem;">Kosongkan jika ingin memakai gambar placeholder otomatis.</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-light border rounded-3 w-50" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" id="btnAddProd" class="btn-orange w-50 justify-content-center">Simpan Produk</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-Up Modal: Edit Produk -->
   <div class="modal fade" id="editProductModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
@@ -729,16 +782,62 @@
     </div>
   </div>
 
+  <!-- Pop-Up Modal: Detail Pesanan -->
+  <div class="modal fade" id="orderDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold" id="detailOrderId">ORD-...</h5>
+            <div class="small text-muted" id="detailOrderTime">-</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="bg-light rounded-3 p-3 mb-3">
+            <div class="fw-bold mb-1">Informasi Pembeli</div>
+            <div>Nama: <strong id="detailBuyerName">-</strong></div>
+            <div>No. WA: <span id="detailBuyerWa">-</span></div>
+            <div>Alamat: <span id="detailBuyerAddress">-</span></div>
+          </div>
+          <div class="mb-3">
+            <div class="fw-bold mb-1">Rincian Item</div>
+            <div id="detailItemsText" class="text-secondary">-</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+            <span class="fw-semibold">Total Pesanan</span>
+            <span class="fs-6 fw-bold" style="color: var(--brand-orange);" id="detailOrderTotal">Rp 0</span>
+          </div>
+          <a id="detailBuyerWaLink" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm rounded-3 w-100 py-2">
+            <i class="bi bi-whatsapp me-1"></i> Hubungi Pembeli via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
     let allOrders = [];
     let allProducts = [];
     let allErrors = [];
+    let addProdModalInstance = null;
 
     document.getElementById('todayDateLabel').innerText = new Date().toLocaleDateString('id-ID', {
       day: '2-digit', month: 'short', year: 'numeric'
     });
+
+    function showToast(msg) {
+      document.getElementById('toastMessage').innerText = msg;
+      new bootstrap.Toast(document.getElementById('liveToast'), { delay: 2500 }).show();
+    }
+
+    function normalizeWa(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
 
     function reportClientError(sumber, pesan, dataInput) {
       fetch(API_URL, {
@@ -810,9 +909,12 @@
       document.getElementById('sidebarMenu').classList.remove('open');
     }
 
-    function openAddProductFocus() {
-      switchSection('products');
-      setTimeout(() => document.getElementById('pNama').focus(), 100);
+    function openAddProductModal() {
+      document.getElementById('addProductForm').reset();
+      document.getElementById('pWilayah').value = 'Wilayah_1';
+      addProdModalInstance = new bootstrap.Modal(document.getElementById('addProductModal'));
+      addProdModalInstance.show();
+      setTimeout(() => document.getElementById('pNama').focus(), 200);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -889,12 +991,12 @@
       const spotEl = document.getElementById('spotlightProducts');
       const activeList = allProducts.filter(p => p.status === 'Aktif').slice(0, 4);
       spotEl.innerHTML = activeList.length === 0
-        ? '<div class="col-12 text-muted small py-3">Belum ada produk aktif.</div>'
+        ? '<div class="col-12 text-muted small py-3">Belum ada produk aktif. Klik <strong>Tambah Produk</strong> untuk memulai.</div>'
         : activeList.map(p => {
           const imgSrc = p.gambar_url || 'https://placehold.co/300x200/fff2ed/ff642e?text=Produk';
           return `
             <div class="col-6 col-md-3">
-              <div class="spot-item">
+              <div class="spot-item" onclick="openEditModal('${p.id_produk}')">
                 <img src="${imgSrc}" onerror="this.src='https://placehold.co/300x200/fff2ed/ff642e?text=Produk'">
                 <div class="fw-bold small text-truncate mt-2">${p.nama}</div>
                 <div class="d-flex justify-content-between align-items-center mt-1" style="font-size:0.75rem;">
@@ -911,7 +1013,7 @@
       feedEl.innerHTML = latestOrders.length === 0
         ? '<div class="text-muted small py-3">Belum ada transaksi masuk.</div>'
         : latestOrders.map(o => `
-          <div class="p-2 rounded-3 border bg-light-subtle small">
+          <div class="p-2 rounded-3 border bg-light-subtle small feed-row-clickable" onclick="openOrderDetail('${o.id_order}')">
             <div class="d-flex justify-content-between">
               <strong class="text-dark">${o.nama_pembeli}</strong>
               <span class="badge rounded-pill bg-warning-subtle text-warning">${o.status_order}</span>
@@ -922,6 +1024,24 @@
             </div>
           </div>
         `).join('');
+    }
+
+    function openOrderDetail(idOrder) {
+      const ord = allOrders.find(o => String(o.id_order) === String(idOrder));
+      if (!ord) return;
+      document.getElementById('detailOrderId').innerText = ord.id_order;
+      document.getElementById('detailOrderTime').innerText = ord.waktu || '-';
+      document.getElementById('detailBuyerName').innerText = ord.nama_pembeli || '-';
+      document.getElementById('detailBuyerWa').innerText = ord.no_wa || '-';
+      document.getElementById('detailBuyerAddress').innerText = ord.alamat || '-';
+      document.getElementById('detailItemsText').innerText = ord.detail_item || '-';
+      document.getElementById('detailOrderTotal').innerText = 'Rp ' + Number(ord.total_harga || 0).toLocaleString('id-ID');
+
+      const waClean = normalizeWa(ord.no_wa);
+      const waMsg = encodeURIComponent(`Halo ${ord.nama_pembeli}, pesanan Anda (${ord.id_order}) sedang kami proses. Total: Rp ${Number(ord.total_harga || 0).toLocaleString('id-ID')}.`);
+      document.getElementById('detailBuyerWaLink').href = waClean ? `https://wa.me/${waClean}?text=${waMsg}` : '#';
+
+      new bootstrap.Modal(document.getElementById('orderDetailModal')).show();
     }
 
     function applyGlobalFilter() {
@@ -944,15 +1064,14 @@
 
       const orderTbody = document.getElementById('orderTable');
       orderTbody.innerHTML = filtered.length === 0
-        ? '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada pesanan yang sesuai.</td></tr>'
+        ? '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada pesanan yang sesuai.</td></tr>'
         : filtered.map(o => `
           <tr>
             <td class="fw-bold" style="color: var(--brand-orange);">${o.id_order}</td>
             <td class="text-muted">${o.waktu}</td>
             <td>
               <div class="fw-semibold">${o.nama_pembeli}</div>
-              <div>${o.no_wa}</div>
-              <div class="text-muted">${o.alamat}</div>
+              <div class="text-muted" style="font-size:0.75rem;">${o.no_wa}</div>
             </td>
             <td>${o.detail_item}</td>
             <td class="fw-bold">Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')}</td>
@@ -962,6 +1081,9 @@
                   `<option value="${st}" ${o.status_order === st ? 'selected' : ''}>${st}</option>`
                 ).join('')}
               </select>
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-light border rounded-3" onclick="openOrderDetail('${o.id_order}')">Detail</button>
             </td>
           </tr>
         `).join('');
@@ -1044,6 +1166,7 @@
       a.download = `pesanan_wilayah1_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast('File CSV pesanan berhasil diunduh.');
     }
 
     async function changeStatus(idOrder, newStatus) {
@@ -1053,7 +1176,11 @@
           body: JSON.stringify({ action: 'updateOrderStatus', id_order: idOrder, status_order: newStatus })
         });
         const json = await res.json();
-        if (json.status !== 'success') alert(json.message || 'Gagal mengubah status');
+        if (json.status === 'success') {
+          showToast(`Status ${idOrder} diubah ke "${newStatus}".`);
+        } else {
+          alert(json.message || 'Gagal mengubah status');
+        }
         loadAdminData();
       } catch (err) {
         reportClientError('admin:changeStatus:network', err.message || err, `${idOrder} -> ${newStatus}`);
@@ -1064,7 +1191,7 @@
       e.preventDefault();
       const btn = document.getElementById('btnAddProd');
       btn.disabled = true;
-      btn.innerText = '...';
+      btn.innerText = 'Menyimpan...';
 
       const payload = {
         action: 'addProduct',
@@ -1073,7 +1200,7 @@
         harga: document.getElementById('pHarga').value,
         stok: document.getElementById('pStok').value,
         gambar_url: document.getElementById('pGambar').value,
-        wilayah: 'Wilayah_1'
+        wilayah: document.getElementById('pWilayah').value || 'Wilayah_1'
       };
 
       try {
@@ -1081,6 +1208,8 @@
         const json = await res.json();
         if (json.status === 'success') {
           document.getElementById('addProductForm').reset();
+          if (addProdModalInstance) addProdModalInstance.hide();
+          showToast('Produk baru berhasil ditambahkan.');
           loadAdminData();
         } else {
           alert('Gagal menambah produk: ' + json.message);
@@ -1089,7 +1218,7 @@
         reportClientError('admin:addProduct:network', err.message || err, JSON.stringify(payload));
       } finally {
         btn.disabled = false;
-        btn.innerText = '+ Simpan';
+        btn.innerText = 'Simpan Produk';
       }
     });
 
@@ -1128,6 +1257,7 @@
         const json = await res.json();
         if (json.status === 'success') {
           bootstrap.Modal.getInstance(document.getElementById('editProductModal')).hide();
+          showToast('Perubahan produk tersimpan.');
           loadAdminData();
         } else {
           alert('Gagal menyimpan perubahan: ' + json.message);
@@ -1159,7 +1289,10 @@
         })
       });
       const json = await res.json();
-      if (json.status === 'success') loadAdminData();
+      if (json.status === 'success') {
+        showToast(`Status produk diubah ke ${statusBaru}.`);
+        loadAdminData();
+      }
     }
 
     async function deleteProduct(idProduk, namaProduk) {
@@ -1169,8 +1302,12 @@
         body: JSON.stringify({ action: 'deleteProduct', id_produk: idProduk })
       });
       const json = await res.json();
-      if (json.status === 'success') loadAdminData();
-      else alert('Gagal menghapus produk: ' + json.message);
+      if (json.status === 'success') {
+        showToast(`Produk "${namaProduk}" dihapus.`);
+        loadAdminData();
+      } else {
+        alert('Gagal menghapus produk: ' + json.message);
+      }
     }
   </script>
 </body>
