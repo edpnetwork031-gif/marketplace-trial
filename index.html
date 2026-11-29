@@ -3,212 +3,544 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Marketplace Lokal - Wilayah 1 (Trial)</title>
+  <title>PasarKita - Wilayah 1 (Light Mode)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    body { background-color: #f4f7fb; font-family: 'Segoe UI', sans-serif; }
-    .navbar { background-color: #0b2545; }
-    .card-product { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .card-product img { height: 160px; object-fit: cover; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-muted: #eef2f7;
+      --text-main: #111827;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --accent: #5b5ce6;
+      --accent-hover: #494ad1;
+      --accent-soft: #eef2ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7c7eff, var(--accent));
+      display: inline-block;
+    }
+
+    .search-pill {
+      background: var(--bg-muted);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .search-pill:focus-within {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+    }
+
+    .search-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 7px 16px;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* Main Container */
+    .main-shell {
+      max-width: 1220px;
+      margin: 24px auto 56px;
+      padding: 0 16px;
+    }
+
+    /* Left Sidebar Card (Mirip panel profil kiri pada referensi) */
+    .sidebar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .sidebar-banner {
+      height: 118px;
+      background: linear-gradient(120deg, #dbeafe 0%, #e0e7ff 55%, #fae8ff 100%);
+      position: relative;
+    }
+
+    .sidebar-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 4px solid var(--bg-surface);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin: -38px auto 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 6px 0;
+      border-top: 1px solid var(--bg-muted);
+    }
+
+    /* Right Filter Bar (Mirip tab pil pada referensi) */
+    .filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Product Card (Mirip kartu koleksi pada referensi, versi terang) */
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .product-thumb {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: var(--bg-muted);
+    }
+
+    .product-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 10px 0 4px;
+      color: var(--text-main);
+    }
+
+    .price-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .card-footer-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
 
-<nav class="navbar navbar-dark px-3 py-2 mb-3">
-  <div class="container">
-    <span class="navbar-brand fw-bold">PasarKita <span class="badge bg-info text-dark">Trial Wilayah 1</span></span>
-    <div>
-      <button class="btn btn-warning btn-sm fw-semibold me-2" data-bs-toggle="modal" data-bs-target="#cartModal">
-        Keranjang (<span id="cartCount">0</span>)
-      </button>
-      <a href="admin.html" class="btn btn-outline-light btn-sm">Admin</a>
-    </div>
-  </div>
-</nav>
-
-<div class="container mb-5">
-  <div class="row g-2 mb-3">
-    <div class="col-md-8">
-      <input type="text" id="searchInput" class="form-control" placeholder="Cari produk di Wilayah 1..." onkeyup="renderProducts()">
-    </div>
-    <div class="col-md-4">
-      <select id="categoryFilter" class="form-select" onchange="renderProducts()">
-        <option value="">Semua Kategori</option>
-      </select>
-    </div>
-  </div>
-
-  <div id="loading" class="text-center py-5">Memuat katalog produk...</div>
-  <div id="productList" class="row g-3"></div>
-</div>
-
-<!-- Modal Keranjang & Checkout -->
-<div class="modal fade" id="cartModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Keranjang & Checkout</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+  <!-- Topbar -->
+  <header class="top-nav py-2">
+    <div class="main-shell my-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <a href="index.html" class="text-decoration-none d-flex align-items-center gap-2 fw-bold text-dark">
+          <span class="brand-dot"></span>
+          <span>PasarKita</span>
+        </a>
+        <div class="search-pill d-none d-md-flex">
+          <span class="text-muted small">Cari</span>
+          <input type="text" id="searchDesktop" placeholder="Produk, kategori, atau kebutuhan..." oninput="syncSearch(this.value)">
+        </div>
       </div>
-      <div class="modal-body">
-        <div id="cartItems" class="mb-3"></div>
-        <h6 class="text-end fw-bold">Total: Rp <span id="cartTotal">0</span></h6>
-        <hr>
-        <form id="checkoutForm">
-          <div class="mb-2">
-            <label class="form-label small">Nama Penerima</label>
-            <input type="text" id="buyerName" class="form-control form-control-sm" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label small">Nomor WhatsApp</label>
-            <input type="tel" id="buyerWa" class="form-control form-control-sm" placeholder="0812xxxx" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small">Alamat Lengkap (Khusus Wilayah 1)</label>
-            <textarea id="buyerAddress" class="form-control form-control-sm" rows="2" required></textarea>
-          </div>
-          <button type="submit" id="btnSubmitOrder" class="btn btn-primary w-100">Buat Pesanan</button>
-        </form>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill text-bg-light border text-secondary d-none d-sm-inline">Wilayah 1 • Trial</span>
+        <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#cartModal">
+          Keranjang (<span id="cartCount">0</span>)
+        </button>
+        <a href="admin.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Admin</a>
       </div>
     </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-shell">
+    <!-- Mobile Search -->
+    <div class="d-md-none mb-3">
+      <div class="search-pill mw-100 bg-white border">
+        <span class="text-muted small">Cari</span>
+        <input type="text" id="searchMobile" placeholder="Cari produk di Wilayah 1..." oninput="syncSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Left Info Panel -->
+      <aside class="col-lg-3">
+        <div class="sidebar-card text-center">
+          <div class="sidebar-banner"></div>
+          <div class="sidebar-avatar">W1</div>
+          <div class="px-3 pb-3">
+            <h5 class="fw-bold mb-1">Etalase Wilayah 1</h5>
+            <div class="small text-muted mb-2">Mode Uji Coba • Layanan Aktif</div>
+            <p class="small text-secondary mb-3">
+              Pemesanan khusus cakupan Wilayah 1. Stok tersinkronisasi langsung dengan data operasional toko.
+            </p>
+
+            <div class="meta-row">
+              <span class="text-muted">Wilayah</span>
+              <strong id="infoWilayah">Wilayah_1</strong>
+            </div>
+            <div class="meta-row">
+              <span class="text-muted">Produk Aktif</span>
+              <strong id="infoTotalProduk">0</strong>
+            </div>
+            <div class="meta-row mb-3">
+              <span class="text-muted">Status Sistem</span>
+              <span class="badge rounded-pill bg-success-subtle text-success">Online</span>
+            </div>
+
+            <button class="btn-accent w-100" data-bs-toggle="modal" data-bs-target="#cartModal">
+              Lihat Keranjang & Checkout
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Catalog Grid -->
+      <section class="col-lg-9">
+        <div class="filter-bar">
+          <div class="category-pills" id="categoryPills">
+            <button class="cat-btn active" data-cat="" onclick="selectCategory('', this)">Semua Produk</button>
+          </div>
+          <small class="text-muted px-2" id="resultCount">Memuat...</small>
+        </div>
+
+        <div id="loading" class="bg-white border rounded-4 p-5 text-center text-muted">
+          Memuat katalog produk Wilayah 1...
+        </div>
+
+        <div id="productList" class="row g-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Keranjang & Checkout -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold">Keranjang & Checkout</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="cartItems" class="mb-3"></div>
+          <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mb-3">
+            <span class="small text-muted">Total Pembayaran</span>
+            <strong class="fs-6 text-primary">Rp <span id="cartTotal">0</span></strong>
+          </div>
+
+          <form id="checkoutForm">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nama Penerima</label>
+              <input type="text" id="buyerName" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nomor WhatsApp</label>
+              <input type="tel" id="buyerWa" class="form-control" placeholder="0812xxxxxxxx" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Alamat Lengkap (Wilayah 1)</label>
+              <textarea id="buyerAddress" class="form-control" rows="2" required></textarea>
+            </div>
+            <button type="submit" id="btnSubmitOrder" class="btn-accent w-100 py-2">Buat Pesanan</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxIzz-4IjLu1TgKRa8rsgUwH7CSs-uFSudVuetVWszCXsOXXP4P63pQWv6u9pf3ttvw/exec";
-  const WILAYAH_AKTIF = "Wilayah_1";
-  let products = [];
-  let cart = [];
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_URL = "ISI_URL_WEB_APP_ANDA_DISINI";
+    const WILAYAH_AKTIF = "Wilayah_1";
+    let products = [];
+    let cart = [];
+    let activeCategory = "";
+    let searchKeyword = "";
 
-  async function loadProducts() {
-    try {
-      const res = await fetch(`${API_URL}?action=getProducts`);
-      const json = await res.json();
-      if (json.status === 'success') {
-        products = json.data.filter(p => p.status === 'Aktif' && p.wilayah === WILAYAH_AKTIF);
-        populateCategories();
-        renderProducts();
-      }
-    } catch (e) {
-      document.getElementById('loading').innerText = "Gagal memuat data. Periksa koneksi atau URL API.";
+    function syncSearch(val) {
+      searchKeyword = val.toLowerCase();
+      const d = document.getElementById('searchDesktop');
+      const m = document.getElementById('searchMobile');
+      if (d && d.value !== val) d.value = val;
+      if (m && m.value !== val) m.value = val;
+      renderProducts();
     }
-  }
 
-  function populateCategories() {
-    const cats = [...new Set(products.map(p => p.kategori))];
-    const sel = document.getElementById('categoryFilter');
-    cats.forEach(c => sel.innerHTML += `<option value="${c}">${c}</option>`);
-  }
+    async function loadProducts() {
+      try {
+        const res = await fetch(`${API_URL}?action=getProducts`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          products = json.data.filter(p => String(p.status) === 'Aktif' && String(p.wilayah) === WILAYAH_AKTIF);
+          document.getElementById('infoTotalProduk').innerText = products.length;
+          populateCategories();
+          renderProducts();
+        } else {
+          document.getElementById('loading').innerText = "Gagal memuat data: " + (json.message || "Respon tidak valid");
+        }
+      } catch (e) {
+        document.getElementById('loading').innerText = "Gagal memuat data. Periksa koneksi atau URL API.";
+      }
+    }
 
-  function renderProducts() {
-    document.getElementById('loading').style.display = 'none';
-    const kw = document.getElementById('searchInput').value.toLowerCase();
-    const cat = document.getElementById('categoryFilter').value;
-    const container = document.getElementById('productList');
-    container.innerHTML = '';
+    function populateCategories() {
+      const cats = [...new Set(products.map(p => p.kategori).filter(Boolean))];
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = `<button class="cat-btn active" data-cat="" onclick="selectCategory('', this)">Semua (${products.length})</button>`;
+      cats.forEach(c => {
+        const count = products.filter(p => p.kategori === c).length;
+        container.innerHTML += `<button class="cat-btn" data-cat="${c}" onclick="selectCategory('${c.replace(/'/g, "\\'")}', this)">${c} (${count})</button>`;
+      });
+    }
 
-    const filtered = products.filter(p =>
-      p.nama.toLowerCase().includes(kw) && (cat === '' || p.kategori === cat)
-    );
+    function selectCategory(cat, btnEl) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderProducts();
+    }
 
-    filtered.forEach(p => {
-      const habis = Number(p.stok) <= 0;
-      container.innerHTML += `
-        <div class="col-6 col-md-4 col-lg-3">
-          <div class="card card-product h-100">
-            <img src="${p.gambar_url}" alt="${p.nama}">
-            <div class="card-body d-flex flex-column">
-              <span class="badge bg-light text-secondary mb-1 align-self-start">${p.kategori}</span>
-              <h6 class="card-title mb-1">${p.nama}</h6>
-              <p class="fw-bold text-primary mb-1">Rp ${Number(p.harga).toLocaleString('id-ID')}</p>
-              <small class="text-muted mb-2">Stok: ${p.stok}</small>
-              <button class="btn btn-sm ${habis ? 'btn-secondary' : 'btn-outline-primary'} mt-auto"
-                ${habis ? 'disabled' : ''} onclick="addToCart('${p.id_produk}')">
-                ${habis ? 'Stok Habis' : '+ Keranjang'}
-              </button>
+    function renderProducts() {
+      document.getElementById('loading').style.display = 'none';
+      const listEl = document.getElementById('productList');
+      const filtered = products.filter(p => {
+        const matchName = String(p.nama || '').toLowerCase().includes(searchKeyword) ||
+                          String(p.kategori || '').toLowerCase().includes(searchKeyword);
+        const matchCat = activeCategory === '' || p.kategori === activeCategory;
+        return matchName && matchCat;
+      });
+
+      document.getElementById('resultCount').innerText = `${filtered.length} produk ditampilkan`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-12"><div class="bg-white border rounded-4 p-4 text-center text-muted">Tidak ada produk yang cocok dengan filter saat ini.</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const stokNum = Number(p.stok || 0);
+        const habis = stokNum <= 0;
+        const imgSrc = p.gambar_url && String(p.gambar_url).trim() !== ''
+          ? p.gambar_url
+          : `https://placehold.co/400x300/eef2ff/4f46e5?text=${encodeURIComponent(p.nama || 'Produk')}`;
+
+        return `
+          <div class="col-12 col-sm-6 col-md-4">
+            <div class="product-card">
+              <img src="${imgSrc}" alt="${p.nama}" class="product-thumb" onerror="this.src='https://placehold.co/400x300/eef2ff/4f46e5?text=Produk'">
+              <div class="product-title">${p.nama}</div>
+              <div class="d-flex align-items-center justify-content-between mt-1 mb-2">
+                <span class="price-text">Rp ${Number(p.harga || 0).toLocaleString('id-ID')}</span>
+                <span class="badge rounded-pill bg-light text-secondary border">${p.kategori || 'Umum'}</span>
+              </div>
+              <div class="card-footer-meta">
+                <span>Stok: <strong class="text-dark">${stokNum}</strong></span>
+                <button class="btn btn-sm ${habis ? 'btn-secondary' : 'btn-outline-primary'} rounded-pill px-3"
+                  ${habis ? 'disabled' : ''} onclick="addToCart('${p.id_produk}')">
+                  ${habis ? 'Habis' : '+ Keranjang'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>`;
-    });
-  }
-
-  function addToCart(id) {
-    const prod = products.find(p => p.id_produk === id);
-    const existing = cart.find(c => c.id_produk === id);
-    if (existing) {
-      if (existing.qty < Number(prod.stok)) existing.qty++;
-    } else {
-      cart.push({ id_produk: prod.id_produk, nama: prod.nama, harga: Number(prod.harga), qty: 1 });
+        `;
+      }).join('');
     }
-    updateCartUI();
-  }
 
-  function updateCartUI() {
-    document.getElementById('cartCount').innerText = cart.reduce((sum, i) => sum + i.qty, 0);
-    const list = document.getElementById('cartItems');
-    let total = 0;
-    list.innerHTML = cart.length === 0 ? '<p class="text-muted small">Keranjang masih kosong.</p>' : '';
-    cart.forEach((item, idx) => {
-      total += item.harga * item.qty;
-      list.innerHTML += `
-        <div class="d-flex justify-content-between align-items-center mb-2 small">
-          <div>${item.nama} (x${item.qty})</div>
-          <div>
-            Rp ${(item.harga * item.qty).toLocaleString('id-ID')}
-            <button class="btn btn-sm btn-link text-danger p-0 ms-2" onclick="removeCart(${idx})">Hapus</button>
-          </div>
-        </div>`;
-    });
-    document.getElementById('cartTotal').innerText = total.toLocaleString('id-ID');
-  }
-
-  function removeCart(idx) {
-    cart.splice(idx, 1);
-    updateCartUI();
-  }
-
-  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (cart.length === 0) return alert('Keranjang masih kosong!');
-    const btn = document.getElementById('btnSubmitOrder');
-    btn.disabled = true;
-    btn.innerText = 'Mengirim pesanan...';
-
-    const total = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
-    const detailText = cart.map(i => `${i.nama} (${i.qty}x)`).join(', ');
-    const payload = {
-      action: 'createOrder',
-      nama_pembeli: document.getElementById('buyerName').value,
-      no_wa: document.getElementById('buyerWa').value,
-      alamat: document.getElementById('buyerAddress').value,
-      detail_item: detailText,
-      total_harga: total,
-      items: cart
-    };
-
-    try {
-      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      const json = await res.json();
-      if (json.status === 'success') {
-        alert(`Pesanan berhasil dibuat! ID Order: ${json.id_order}`);
-        cart = [];
-        updateCartUI();
-        document.getElementById('checkoutForm').reset();
-        bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
-        loadProducts();
+    function addToCart(id) {
+      const prod = products.find(p => p.id_produk === id);
+      if (!prod) return;
+      const maxStok = Number(prod.stok || 0);
+      const existing = cart.find(c => c.id_produk === id);
+      if (existing) {
+        if (existing.qty < maxStok) existing.qty++;
+        else return alert('Jumlah melebihi stok tersedia.');
       } else {
-        alert('Gagal: ' + json.message);
+        cart.push({ id_produk: prod.id_produk, nama: prod.nama, harga: Number(prod.harga || 0), qty: 1 });
       }
-    } catch (err) {
-      alert('Terjadi error jaringan saat checkout.');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Buat Pesanan';
+      updateCartUI();
     }
-  });
 
-  loadProducts();
-</script>
+    function updateCartUI() {
+      document.getElementById('cartCount').innerText = cart.reduce((sum, i) => sum + i.qty, 0);
+      const list = document.getElementById('cartItems');
+      let total = 0;
+
+      if (cart.length === 0) {
+        list.innerHTML = '<p class="text-muted small mb-0">Keranjang masih kosong.</p>';
+        document.getElementById('cartTotal').innerText = '0';
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => {
+        const subtotal = item.harga * item.qty;
+        total += subtotal;
+        return `
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+            <div>
+              <div class="fw-semibold">${item.nama}</div>
+              <div class="text-muted">${item.qty} x Rp ${item.harga.toLocaleString('id-ID')}</div>
+            </div>
+            <div class="text-end">
+              <div class="fw-semibold">Rp ${subtotal.toLocaleString('id-ID')}</div>
+              <button type="button" class="btn btn-link text-danger p-0 small text-decoration-none" onclick="removeCart(${idx})">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cartTotal').innerText = total.toLocaleString('id-ID');
+    }
+
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (cart.length === 0) return alert('Keranjang masih kosong!');
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim pesanan...';
+
+      const total = cart.reduce((sum, i) => sum + (i.harga * i.qty), 0);
+      const detailText = cart.map(i => `${i.nama} (${i.qty}x)`).join(', ');
+      const payload = {
+        action: 'createOrder',
+        nama_pembeli: document.getElementById('buyerName').value,
+        no_wa: document.getElementById('buyerWa').value,
+        alamat: document.getElementById('buyerAddress').value,
+        detail_item: detailText,
+        total_harga: total,
+        items: cart
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (json.status === 'success') {
+          alert(`Pesanan berhasil dibuat! ID Order: ${json.id_order}`);
+          cart = [];
+          updateCartUI();
+          document.getElementById('checkoutForm').reset();
+          bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
+          loadProducts();
+        } else {
+          alert('Gagal: ' + (json.message || 'Terjadi kesalahan'));
+        }
+      } catch (err) {
+        alert('Terjadi error jaringan saat checkout.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Buat Pesanan';
+      }
+    });
+
+    loadProducts();
+  </script>
 </body>
 </html>
